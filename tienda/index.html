@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tienda de Celulares</title>
+<meta name="claude:search" content="Sistema de gestión para una tienda de accesorios y reparación de celulares con usuarios y permisos. Registra reparaciones con foto del equipo, ventas, productos con stock, entregas de promotores, pagos a técnicos y recibos para clientes. Datos en tiempo real.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#667085;--bd:#e3e6ea;--ac:#1d6fe8;--ok:#118a4a;--bad:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1d2127;--tx:#eceff3;--mu:#98a2b3;--bd:#2d333b;--ac:#5b9bff;--ok:#3ccf82;--bad:#ff7a7a}}
+:root[data-theme="dark"]{--bg:#14171b;--card:#1d2127;--tx:#eceff3;--mu:#98a2b3;--bd:#2d333b;--ac:#5b9bff;--ok:#3ccf82;--bad:#ff7a7a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 Arial,Helvetica,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+h1{font-size:18px;margin:0;flex:1}h3{margin:16px 0 8px;font-size:15px}
+.live{font-size:12px;color:var(--mu)}.live b{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mu);margin-right:5px}.live.on b{background:var(--ok)}
+nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap;font:inherit}
+nav button.a{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{padding:0 16px 24px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}
+.card small{color:var(--mu);display:block}.card strong{font-size:20px}.pos{color:var(--ok)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}
+input,select,textarea{padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit;width:100%}
+input:disabled{opacity:.5;cursor:not-allowed}
+.mc{display:grid;gap:6px;align-content:start}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:9px;cursor:pointer;font:inherit}
+.x,.rc,.ab,.qt,.pwb{background:none;border:0;cursor:pointer;font-size:16px}.x{color:var(--bad)}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{font-size:12px;color:var(--mu);text-transform:uppercase}
+td.n,th.n{text-align:right}
+.msg{color:var(--mu);padding:14px}.hide{display:none!important}
+.thumb{width:38px;height:38px;object-fit:cover;border-radius:6px;vertical-align:middle}
+.row{display:flex;gap:8px;align-items:center;padding:6px 0}.row span{flex:1}.row select{width:auto}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.rcb{background:#fff;color:#111;border-radius:10px;padding:20px;width:100%;max-width:380px;font-family:"Courier New",monospace;font-size:13px;white-space:pre-wrap}
+.rcb h2{margin:0 0 6px;font:bold 16px Arial;text-align:center}
+.macts{display:flex;gap:8px;margin-top:12px;justify-content:center}
+@media print{nav,form,.macts{display:none!important}body.rcp>*:not(#modal){display:none!important}body.rcp #modal{position:static;background:#fff;padding:0}}
+</style>
+</head>
+<body>
+<header><h1>📱 Tienda de Celulares</h1><span class="live" id="live"><b></b><span>Conectando…</span></span><button class="btn" id="logout" style="background:var(--mu)">Cerrar sesión</button></header>
+<nav id="nav"></nav>
+<main>
+<p class="msg hide" id="noacc"></p>
+<section id="v-res" class="hide"></section>
+<section id="v-rep" class="hide">
+<form id="f-rep"><input name="fecha" type="date" required><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><input name="tecnico" placeholder="Técnico" required list="tecs"><input name="reparacion" placeholder="Reparación (escribe para buscar)" required list="reps" autocomplete="off"><span class="mc"><select name="marca" required><option value="" disabled selected>Marca</option><option>SAMSUNG</option><option>XIAOMI</option><option>TECNO</option><option>INFINIX</option><option>HUAWEI</option><option>APPLE</option><option>HONOR</option><option>ALCATEL</option><option>VIVO</option><option>REALME</option><option>ZTE</option><option>OTRO</option></select><input name="marca_otro" class="hide" placeholder="Escribe la marca"></span><input name="modelo" placeholder="Modelo"><input name="obs" placeholder="Estado en que llega (golpes, rayones…)"><input name="foto" type="file" accept="image/*" capture="environment" title="Foto del teléfono al llegar" id="fotoin"><input name="total" type="number" min="0.01" step="any" placeholder="Monto reparación" required><input name="efectivo" type="number" min="0" step="any" placeholder="Efectivo" disabled><input name="qr" type="number" min="0" step="any" placeholder="QR" disabled><input class="adm" name="rtienda" type="number" min="0" step="any" placeholder="Repuesto tienda"><input class="adm" name="rtec" type="number" min="0" step="any" placeholder="Repuesto técnico"><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><button class="btn">Agregar cobro</button></form>
+<datalist id="tecs"></datalist><datalist id="reps"></datalist><datalist id="clis"></datalist>
+<div class="wrap" id="t-rep"></div></section>
+<section id="v-ven" class="hide">
+<form id="f-ven"><input name="fecha" type="date" required><input name="vendedor" placeholder="Vendedor" required><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><select name="pid" required></select><input name="cantidad" type="number" min="1" step="1" value="1" required><input name="precio" type="number" min="0" step="any" placeholder="Precio unitario" required><input name="total" type="number" placeholder="Total" readonly><input name="efectivo" type="number" min="0" step="any" placeholder="Efectivo" disabled><input name="qr" type="number" min="0" step="any" placeholder="QR" disabled><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><button class="btn">Agregar venta</button></form>
+<div class="wrap" id="t-ven"></div></section>
+<section id="v-prod" class="hide">
+<form id="f-prod"><input name="nombre" placeholder="Producto" required><input name="codigo" placeholder="Código de barras"><span class="mc"><select name="marca"><option value="" selected>Marca</option><option>SAMSUNG</option><option>XIAOMI</option><option>TECNO</option><option>INFINIX</option><option>HUAWEI</option><option>APPLE</option><option>HONOR</option><option>ALCATEL</option><option>VIVO</option><option>REALME</option><option>ZTE</option><option>OTRO</option></select><input name="marca_otro" class="hide" placeholder="Escribe la marca"></span><input name="precio" type="number" min="0" step="any" placeholder="Precio de venta" required><input class="adm" name="costo" type="number" min="0" step="any" placeholder="Costo (solo admin)"><button class="btn">Agregar producto</button></form>
+<div class="wrap" id="t-prod"></div></section>
+<section id="v-ent" class="hide">
+<form id="f-ent"><input name="fecha" type="date" required><input name="promotor" placeholder="Promotor" required><select name="pid" required></select><input name="cantidad" type="number" min="1" step="1" placeholder="Cantidad entregada" required><button class="btn">Registrar entrega</button></form>
+<div class="wrap" id="t-ent"></div></section>
+<section id="v-pag" class="hide"><p class="msg" style="padding-left:0">Pago = 50% del total cobrado por cada técnico.</p><div class="wrap" id="t-pag"></div></section>
+<section id="v-cli" class="hide">
+<form id="f-cli"><input name="nombre" placeholder="Nombre (opcional)"><input name="telefono" placeholder="Teléfono"><button class="btn">Registrar cliente</button></form>
+<p class="msg" style="padding-left:0">Puedes registrar un cliente sin nombre (solo teléfono). Los clientes también se guardan solos al cobrar una reparación o venta.</p>
+<div class="wrap" id="t-cli"></div></section>
+<section id="v-rpt" class="hide">
+<form id="f-rpt"><span class="mc"><small>Desde</small><input name="desde" type="date"></span><span class="mc"><small>Hasta</small><input name="hasta" type="date"></span><span class="mc"><small>Incluir</small><select name="tipo"><option value="todo">Reparaciones y ventas</option><option value="rep">Solo reparaciones</option><option value="ven">Solo ventas</option></select></span><span class="mc"><small>&nbsp;</small><button class="btn" type="button" id="rcsv">Descargar CSV</button></span><span class="mc"><small>&nbsp;</small><a class="btn" id="rwa" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Enviar por WhatsApp</a></span></form>
+<div id="rpt-cards"></div>
+<h3>Por técnico</h3><div class="wrap" id="rpt-tec"></div>
+<h3>Por vendedor</h3><div class="wrap" id="rpt-ven"></div>
+<h3>Por producto</h3><div class="wrap" id="rpt-prod"></div>
+<h3>Por tipo de reparación</h3><div class="wrap" id="rpt-tipo"></div>
+<h3>Por día</h3><div class="wrap" id="rpt-dia"></div>
+<h3>Anulados</h3><div class="wrap" id="rpt-anu"></div>
+<p class="msg" style="padding-left:0">Para PDF: menú del artefacto → Exportar → PDF.</p></section>
+<section id="v-cot" class="hide">
+<form id="f-cot"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="marca" placeholder="Marca" list="brands" autocomplete="off" required><input name="modelo" placeholder="Modelo (escribe para buscar)" list="mods" autocomplete="off" required><input name="servicio" value="CAMBIO DE PANTALLA" list="reps" autocomplete="off" required><input name="precio" type="number" min="0" step="any" placeholder="Precio" required><input name="nota" placeholder="Nota (calidad, garantía…)"><button class="btn">Generar cotización</button></form>
+<datalist id="brands"></datalist><datalist id="mods"></datalist>
+<h3>Cotizaciones recientes</h3><div class="wrap" id="t-cot"></div>
+<div class="adm"><h3>Lista de pantallas (costo técnico + Bs 50 de ganancia mínima)</h3>
+<form id="f-cat"><input name="marca" placeholder="Marca" list="brands" autocomplete="off" required><input name="modelo" placeholder="Modelo" required><input name="precio" type="number" min="0" step="any" placeholder="Costo (precio técnico)" required><button class="btn">Agregar a la lista</button></form>
+<form id="f-imp" style="grid-template-columns:1fr"><textarea name="txt" rows="5" placeholder="Pega aquí tu lista: MARCA;MODELO;COSTO (una por línea, o cópiala desde Excel)" required></textarea><button class="btn">Importar lista</button></form>
+<div class="wrap" id="t-cat"></div></div>
+</section>
+<section id="v-usr" class="hide">
+<h3>Agregar usuario</h3><input id="u-q" placeholder="Buscar por nombre…"><div id="u-res"></div>
+<h3>Usuarios con rol</h3><div class="wrap" id="t-staff"></div>
+<h3>WhatsApp del administrador</h3><div class="card"><input id="wa-in" placeholder="Número con código de país (ej. 59171234567)" inputmode="tel"><div class="macts"><button class="btn" id="wa-sv">Guardar número</button></div><p class="msg" style="padding:6px 0">Al cerrar sesión se abre WhatsApp con el reporte listo para enviar a este número.</p></div>
+<h3>Contraseñas</h3><div class="card"><button class="btn" id="adm-pw">Contraseña del administrador</button><p class="msg" style="padding:6px 0">Para vendedores y técnicos usa el botón 🔑 de la tabla de usuarios.</p></div>
+<h3>QR de pago</h3><div class="card"><img id="qprev" class="hide" style="max-width:180px;display:block;margin-bottom:8px" alt="QR de pago"><input id="qfile" type="file" accept="image/*"><p class="msg" style="padding:6px 0">Sube la imagen del QR de cobro de la tienda. Se mostrará al cliente cuando pague por QR.</p></div>
+<h3>Permisos por rol</h3><div class="wrap" id="t-perm"></div>
+<p class="msg" style="padding-left:0">Los administradores son quienes tienen permiso de Editor en Compartir. Los vendedores y técnicos deben compartirse como Colaborador para poder guardar datos.</p>
+</section>
+</main>
+<div id="lock" class="hide" style="position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="width:100%;max-width:340px;text-align:center"><h2 style="margin:0 0 8px">📱 Tienda de Celulares</h2><p class="msg" id="lock-msg"></p><input id="lock-pw" type="password" placeholder="Contraseña" autocomplete="current-password"><div class="macts"><button class="btn" id="lock-go">Entrar</button></div><p class="msg" id="lock-err" style="color:var(--bad)"></p></div></div>
+<div id="omodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:420px"><b>Cerrar sesión</b><pre id="orep" style="white-space:pre-wrap;font:12px/1.4 monospace;max-height:40vh;overflow:auto;margin:8px 0"></pre><div class="macts" style="flex-wrap:wrap"><a class="btn" id="owa" target="_blank" rel="noopener" style="text-decoration:none">Enviar reporte por WhatsApp</a><button class="btn" id="ocopy" style="background:var(--mu)">Copiar</button><button class="btn" id="ook" style="background:var(--bad)">Cerrar sesión</button><button class="btn" id="ocan" style="background:var(--mu)">Cancelar</button></div><p class="msg" id="onum"></p></div></div>
+<div id="pmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:340px"><b id="pt">Contraseña</b><input id="pin" type="password" placeholder="Nueva contraseña (mínimo 4)" autocomplete="new-password" style="margin-top:8px"><div class="macts" style="flex-wrap:wrap"><button class="btn" id="pok">Guardar</button><button class="btn" id="prm" style="background:var(--bad)">Quitar</button><button class="btn" id="pcan" style="background:var(--mu)">Cancelar</button></div></div></div>
+<div id="qmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60"><div style="text-align:center"><canvas id="qrc" style="max-width:100%;max-height:75vh;background:#fff;border-radius:10px"></canvas><div class="macts"><button class="btn" id="qdl">Descargar imagen</button><button class="btn" id="qx" style="background:var(--mu)">Cerrar</button></div></div></div>
+<div id="amodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60"><div class="card" style="width:100%;max-width:360px"><b>Anular registro</b><p class="msg" style="padding:6px 0">Indica el motivo. El registro queda guardado pero no cuenta en los totales, y una venta anulada devuelve el stock.</p><input id="amot" placeholder="Motivo de la anulación"><div class="macts"><button class="btn" id="aok" style="background:var(--bad)">Anular</button><button class="btn" id="acan" style="background:var(--mu)">Cancelar</button></div></div></div>
+<div id="modal" class="hide"><div><div class="rcb" id="rcb"></div><div class="macts"><button class="btn" id="rcopy">Copiar texto</button><button class="btn" id="rclose" style="background:var(--mu)">Cerrar</button></div><p class="msg" style="color:#fff;text-align:center">Para PDF: menú del artefacto → Exportar → PDF</p></div></div>
+<script>
+const NEG="Tienda de Celulares";
+const PERMS=[["ver_rep","Ver reparaciones"],["crear_rep","Registrar reparaciones"],["ver_ven","Ver ventas"],["crear_ven","Registrar ventas"],["ver_prod","Ver productos"],["edit_prod","Crear productos"],["entregas","Entregas de promotor"],["pagos","Ver pago a técnicos"],["recibos","Emitir recibos"],["anular","Anular ventas y reparaciones"],["clientes","Ver y registrar clientes"],["reportes","Ver reportes"],["cotizar","Cotizar reparaciones"]];
+const DEF={vendedor:{ver_ven:1,crear_ven:1,ver_prod:1,recibos:1,cotizar:1},tecnico:{ver_rep:1,crear_rep:1,recibos:1,cotizar:1}};
+const MARCAS=["SAMSUNG","XIAOMI","TECNO","INFINIX","HUAWEI","APPLE","HONOR","ALCATEL","VIVO","REALME","ZTE"];
+const ROLES=[["vendedor","Vendedor"],["tecnico","Técnico"]];
+const TIPOS=["CAMBIO DE PANTALLA","CAMBIO DE PIN DE CARGA","CAMBIO DE MICROFONO","CAMBIO DE PARLANTE","PLACA","ISP","FRP","FLASHEO","CAMBIO DE GLASS","BOTON","CONFIGURACION","WHATSAPP","CREAR CUENTA"];
+const S={wa:"",adminPw:null,cosPan:{},pan:[],cot:[],qr:null,cli:[],rep:[],ven:[],prod:[],ent:[],staff:[],cfg:{},cos:{},cosRep:{},cosVen:{}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const m=n=>(Math.round(n*100)/100).toLocaleString("es-BO",{minimumFractionDigits:0,maximumFractionDigits:2});
+const num=v=>Number(v)||0,U=s=>String(s||"").trim().toUpperCase(),today=()=>new Date().toISOString().slice(0,10);
+let db=null,user=null,assets=null,UID=null,ADMIN=false,ROLE=null,cur="res",ME="";
+const can=k=>ADMIN||!!(ROLE&&(S.cfg[ROLE]||DEF[ROLE]||{})[k]);
+const TABS=[["res","Resumen",()=>ADMIN],["rep","Reparaciones",()=>can("ver_rep")||can("crear_rep")],["ven","Ventas",()=>can("ver_ven")||can("crear_ven")],["prod","Productos",()=>can("ver_prod")||can("edit_prod")],["ent","Entregas",()=>can("entregas")],["pag","Pago técnicos",()=>can("pagos")],["cli","Clientes",()=>can("clientes")],["rpt","Reportes",()=>can("reportes")],["cot","Cotizar",()=>can("cotizar")],["usr","Usuarios",()=>ADMIN]];
+const live=$("live"),setLive=t=>live.lastChild.textContent=t;
+function flash(t){const o=live.lastChild.textContent;setLive(t);setTimeout(()=>setLive(o),3500)}
+const tot=r=>r.total!=null?num(r.total):num(r.efectivo)+num(r.qr);
+const cliAct=id=>[...S.rep,...S.ven].filter(r=>r.cid===id&&!r.anulada);
+const stock=id=>S.ent.filter(e=>e.pid===id).reduce((s,e)=>s+num(e.cantidad),0)-S.ven.filter(v=>v.pid===id&&!v.anulada).reduce((s,v)=>s+num(v.cantidad),0);
+const gRep=r=>{const c=S.cosRep[r.id]||r;return tot(r)-num(c.rtienda)-num(c.rtec)};
+const gVen=r=>{const c=S.cosVen[r.id]?num(S.cosVen[r.id].costo):num(r.cantidad||1)*num((S.cos[r.pid]||{}).costo);return tot(r)-c};
+function table(el,cols,rows,act){
+  if(!rows.length){el.innerHTML='<div class="msg">Sin registros todavía.</div>';return}
+  el.innerHTML="<table><thead><tr>"+cols.map(c=>`<th class="${c.n?"n":""}">${c.h}</th>`).join("")+(act?"<th></th>":"")+"</tr></thead><tbody>"+rows.map(r=>"<tr"+(r.anulada?' style="opacity:.5;text-decoration:line-through"':"")+">"+cols.map(c=>{const v=c.f(r);return `<td class="${c.n?"n":""}">${c.n?m(v):c.r?v:esc(v)}</td>`}).join("")+(act?`<td>${act(r)}</td>`:"")+"</tr>").join("")+"</tbody></table>";
+}
+function fillSel(sel,opts,ph){const v=sel.value;sel.innerHTML=`<option value="" disabled>${ph}</option>`+opts.map(o=>`<option value="${esc(o.id)}">${esc(o.t)}</option>`).join("");sel.value=opts.some(o=>o.id===v)?v:""}
+const newest=a=>[...a].sort((x,y)=>(y.fecha||"").localeCompare(x.fecha||""));
+function render(){
+  lockUI();
+  const vis=TABS.filter(t=>t[2]());
+  if(!vis.some(t=>t[0]===cur)&&vis.length)cur=vis[0][0];
+  $("nav").innerHTML=vis.map(([k,l])=>`<button data-k="${k}" class="${k===cur?"a":""}">${l}</button>`).join("");
+  TABS.forEach(([k])=>$("v-"+k).classList.toggle("hide",k!==cur||!vis.some(t=>t[0]===k)));
+  const na=$("noacc");na.classList.toggle("hide",vis.length>0||!db);if(!vis.length)na.textContent="Tu cuenta todavía no tiene un rol. Pide al administrador que te lo asigne.";
+  document.querySelectorAll(".adm").forEach(e=>e.classList.toggle("hide",!ADMIN));
+  $("f-rep").classList.toggle("hide",!can("crear_rep"));$("f-ven").classList.toggle("hide",!can("crear_ven"));$("f-prod").classList.toggle("hide",!can("edit_prod"));
+  $("fotoin").classList.toggle("hide",!assets);
+  const rc=r=>can("recibos")?`<button class="rc" data-c="${r.c}" data-id="${esc(r.id)}" title="Recibo">🧾</button>`:"";
+  const dl=(c,r)=>ADMIN?`<button class="x" data-c="${c}" data-id="${esc(r.id)}" title="Eliminar">✕</button>`:"";
+  const an=(c,r)=>r.anulada?`<span title="${esc(r.motivo||"")}" style="font-size:11px;color:var(--bad)">ANULADA</span>${ADMIN?` <button class="ab un" data-c="${c}" data-id="${esc(r.id)}" title="Reactivar">↩</button>`:""}`:(can("anular")?`<button class="ab an" data-c="${c}" data-id="${esc(r.id)}" title="Anular">🚫</button>`:"");
+  const R=newest(S.rep),V=newest(S.ven);
+  if(can("ver_rep"))table($("t-rep"),[{h:"Fecha",f:r=>r.fecha},{h:"Cliente",f:r=>r.cliente||""},{h:"Técnico",f:r=>r.tecnico},{h:"Reparación",f:r=>r.reparacion},{h:"Equipo",f:r=>[r.marca,r.modelo].filter(Boolean).join(" ")},{h:"Foto",r:1,f:r=>r.foto?`<a href="/_blob/${esc(r.foto)}" target="_blank"><img class="thumb" src="/_blob/${esc(r.foto)}" alt="Foto"></a>`:""},{h:"Total",n:1,f:tot},{h:"Efectivo",n:1,f:r=>r.efectivo},{h:"QR",n:1,f:r=>r.qr},...(ADMIN?[{h:"Ganancia",n:1,f:gRep}]:[])],R,r=>(r.anulada?"":rc({c:"reparaciones",id:r.id}))+an("reparaciones",r)+dl("reparaciones",r));
+  else $("t-rep").innerHTML="";
+  if(can("ver_ven"))table($("t-ven"),[{h:"Fecha",f:r=>r.fecha},{h:"Vendedor",f:r=>r.vendedor},{h:"Cliente",f:r=>r.cliente||""},{h:"Producto",f:r=>r.producto},{h:"Cant.",n:1,f:r=>r.cantidad||1},{h:"Total",n:1,f:tot},{h:"Efectivo",n:1,f:r=>r.efectivo},{h:"QR",n:1,f:r=>r.qr},...(ADMIN?[{h:"Ganancia",n:1,f:gVen}]:[])],V,r=>(r.anulada?"":rc({c:"ventas",id:r.id}))+an("ventas",r)+dl("ventas",r));
+  else $("t-ven").innerHTML="";
+  if(can("ver_prod"))table($("t-prod"),[{h:"Producto",f:r=>r.nombre},{h:"Código",f:r=>r.codigo},{h:"Marca",f:r=>r.marca},{h:"Precio",n:1,f:r=>r.precio},{h:"Stock",n:1,f:r=>stock(r.id)},...(ADMIN?[{h:"Costo",n:1,f:r=>(S.cos[r.id]||{}).costo},{h:"Ganancia unit.",n:1,f:r=>num(r.precio)-num((S.cos[r.id]||{}).costo)}]:[])],[...S.prod].sort((a,b)=>a.nombre.localeCompare(b.nombre)),r=>dl("productos",r));
+  else $("t-prod").innerHTML="";
+  const pn=id=>(S.prod.find(p=>p.id===id)||{}).nombre||"?";
+  if(can("entregas"))table($("t-ent"),[{h:"Fecha",f:r=>r.fecha},{h:"Promotor",f:r=>r.promotor},{h:"Producto",f:r=>pn(r.pid)},{h:"Cantidad",n:1,f:r=>r.cantidad}],newest(S.ent),r=>dl("entregas",r));
+  else $("t-ent").innerHTML="";
+  fillSel($("f-ven").pid,S.prod.map(p=>({id:p.id,t:`${p.nombre} (stock ${stock(p.id)})`})),"Producto");
+  fillSel($("f-ent").pid,S.prod.map(p=>({id:p.id,t:p.nombre})),"Producto");
+  const por={};S.rep.forEach(r=>{const t=U(r.tecnico);if(t&&!r.anulada)por[t]=(por[t]||0)+tot(r)});
+  const tecs=Object.keys(por).sort();
+  $("tecs").innerHTML=tecs.map(t=>`<option value="${esc(t)}">`).join("");
+  const rh=[...new Set([...TIPOS,...S.rep.map(r=>U(r.reparacion)).filter(t=>t&&!/^[\d\s.,]+$/.test(t))])].sort().map(t=>`<option value="${esc(t)}">`).join("");if($("reps").dataset.h!==rh){$("reps").innerHTML=rh;$("reps").dataset.h=rh}
+  const wi=$("wa-in");if(S.wa&&!wi.value&&document.activeElement!==wi)wi.value=S.wa;
+  const qp=$("qprev");if(qp.dataset.s!==String(S.qr)){qp.dataset.s=String(S.qr);if(S.qr){qp.src="/_blob/"+S.qr;qp.classList.remove("hide")}else qp.classList.add("hide")}
+  ["f-rep","f-ven"].forEach(i=>qrSync($(i)));
+  const bh=[...new Set([...MARCAS,...S.pan.map(p=>p.marca)])].sort().map(t=>`<option value="${esc(t)}">`).join("");if($("brands").dataset.h!==bh){$("brands").innerHTML=bh;$("brands").dataset.h=bh}
+  fillMods();
+  if(can("cotizar")){
+    table($("t-cot"),[{h:"Fecha",f:r=>r.fecha},{h:"Cliente",f:r=>r.cliente||"SIN NOMBRE"},{h:"Equipo",f:r=>r.marca+" "+r.modelo},{h:"Servicio",f:r=>r.servicio},{h:"Precio",n:1,f:r=>r.precio},...(ADMIN?[{h:"Ganancia",n:1,f:r=>r.pk&&S.cosPan[r.pk]!=null?num(r.precio)-num(S.cosPan[r.pk]):0}]:[])],newest(S.cot).slice(0,30),r=>`<button class="qt" data-id="${esc(r.id)}" title="Ver cotización">🧾</button>`+dl("cotizaciones",r));
+    if(ADMIN)table($("t-cat"),[{h:"Marca",f:r=>r.marca},{h:"Modelo",f:r=>r.modelo},{h:"Costo técnico",n:1,f:r=>S.cosPan[r.k]},{h:"Precio mínimo",n:1,f:r=>r.minimo}],[...S.pan].sort((a,b)=>a.marca.localeCompare(b.marca)||a.modelo.localeCompare(b.modelo)),r=>`<button class="qt cd" style="color:var(--bad)" data-k="${esc(r.k)}" title="Quitar">✕</button>`)}
+  const ch=S.cli.filter(c=>c.nombre).map(c=>`<option value="${esc(c.nombre)}" label="${esc(c.telefono||"")}">`).join("");if($("clis").dataset.h!==ch){$("clis").innerHTML=ch;$("clis").dataset.h=ch}
+  if(can("clientes"))table($("t-cli"),[{h:"Cliente",f:c=>c.nombre||"SIN NOMBRE"},{h:"Teléfono",f:c=>c.telefono||""},{h:"Visitas",n:1,f:c=>cliAct(c.id).length},{h:"Total gastado",n:1,f:c=>cliAct(c.id).reduce((s,r)=>s+tot(r),0)},{h:"Desde",f:c=>c.creado||""}],[...S.cli].sort((a,b)=>(b.creado||"").localeCompare(a.creado||"")),c=>ADMIN?dl("clientes",c):"");
+  renderRpt();
+  if(can("pagos"))table($("t-pag"),[{h:"Técnico",f:r=>r.t},{h:"Total cobrado",n:1,f:r=>r.total},{h:"Pago (50%)",n:1,f:r=>r.total*.5}],tecs.map(t=>({t,total:por[t]})));
+  if(ADMIN){
+    const AR=S.rep.filter(r=>!r.anulada),AV=S.ven.filter(r=>!r.anulada),sum=(a,f)=>a.reduce((s,r)=>s+f(r),0),ef=sum(AR,r=>num(r.efectivo))+sum(AV,r=>num(r.efectivo)),qr=sum(AR,r=>num(r.qr))+sum(AV,r=>num(r.qr));
+    const g1=sum(AR,gRep),g2=sum(AV,gVen),pg=sum(AR,tot)*.5,c=(l,v,p)=>`<div class="card"><small>${l}</small><strong class="${p?"pos":""}">${m(v)}</strong></div>`;
+    $("v-res").innerHTML='<div class="cards">'+c("Ingresos totales",ef+qr)+c("En efectivo",ef)+c("Por QR",qr)+c("Ganancia reparaciones",g1,1)+c("Ganancia ventas",g2,1)+c("A pagar técnicos",pg)+c("Ganancia neta (− técnicos)",g1+g2-pg,1)+"</div><p class='msg' style='padding-left:0'>"+S.rep.length+" reparaciones · "+S.ven.length+" ventas · "+S.prod.length+" productos</p>";
+    renderStaff();
+  }
+}
+async function renderStaff(){
+  if(cur!=="usr")return;
+  const ps=S.staff.length?await user.profiles(S.staff.map(s=>s.id)):{};
+  table($("t-staff"),[{h:"Usuario",f:r=>(ps[r.id]||{}).name||"Usuario"},{h:"Rol",r:1,f:r=>`<select class="urole" data-id="${esc(r.id)}">${ROLES.map(([k,l])=>`<option value="${k}" ${r.role===k?"selected":""}>${l}</option>`).join("")}</select>`},{h:"Contraseña",r:1,f:r=>r.hash?"🔒 Sí":"No"}],S.staff,r=>`<button class="pwb" data-id="${esc(r.id)}" title="Contraseña">🔑</button><button class="x" data-c="staff" data-id="${esc(r.id)}" title="Quitar">✕</button>`);
+  $("t-perm").innerHTML="<table><thead><tr><th>Permiso</th>"+ROLES.map(([,l])=>`<th>${l}</th>`).join("")+"</tr></thead><tbody>"+PERMS.map(([k,l])=>`<tr><td>${l}</td>`+ROLES.map(([r])=>`<td><input type="checkbox" class="pm" data-r="${r}" data-k="${k}" style="width:auto" ${(S.cfg[r]||DEF[r]||{})[k]?"checked":""}></td>`).join("")+"</tr>").join("")+"</tbody></table>";
+}
+const mk=d=>d.marca==="OTRO"?(U(d.marca_otro)||"OTRO"):(d.marca||"");
+const mixOk=d=>num(d.total)>0&&Math.abs(num(d.efectivo)+num(d.qr)-num(d.total))<=0.005;
+function onTotal(f){f.efectivo.disabled=f.qr.disabled=!(num(f.total.value)>0);f.efectivo.value=f.qr.value=""}
+document.addEventListener("input",e=>{const t=e.target,f=t.form;if(!f||!f.total)return;
+  if(t.name==="total")return onTotal(f);
+  if(t.name==="efectivo"||t.name==="qr"){const o=t.name==="efectivo"?f.qr:f.efectivo,T=num(f.total.value);let v=num(t.value);if(v>T){v=T;t.value=T}o.value=Math.round((T-v)*100)/100}});
+document.addEventListener("change",e=>{if(e.target.name==="marca"&&e.target.form.marca_otro){const o=e.target.form.marca_otro,x=e.target.value==="OTRO";o.classList.toggle("hide",!x);o.required=x}});
+document.addEventListener("reset",e=>setTimeout(()=>{const f=e.target;f.querySelectorAll("[name=marca_otro]").forEach(o=>{o.classList.add("hide");o.required=false});if(f.total)f.efectivo.disabled=f.qr.disabled=true;if(f.fecha)f.fecha.value=today();if(f.vendedor&&!f.vendedor.value)f.vendedor.value=ME}));
+const vcalc=f=>{f.total.value=Math.round(num(f.cantidad.value)*num(f.precio.value)*100)/100||"";onTotal(f)};
+$("f-ven").addEventListener("change",e=>{const f=e.target.form;if(e.target.name==="pid"){const p=S.prod.find(x=>x.id===e.target.value);if(p)f.precio.value=p.precio}if(["pid","cantidad","precio"].includes(e.target.name))vcalc(f)});
+$("f-ven").addEventListener("input",e=>{if(["cantidad","precio"].includes(e.target.name))vcalc(e.target.form)});
+async function shrink(file){const im=await createImageBitmap(file),k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.8))}
+document.addEventListener("change",e=>{if(e.target.name==="cliente"&&e.target.form&&e.target.form.telefono){const f=e.target.form,c=S.cli.find(x=>U(x.nombre)===U(e.target.value));if(c&&!f.telefono.value)f.telefono.value=c.telefono||""}});
+const qrSync=f=>{const b=f.querySelector(".qrb");if(b)b.classList.toggle("hide",!(S.qr&&num(f.qr.value)>0))};
+document.addEventListener("input",e=>{if(e.target.form&&e.target.form.qr)qrSync(e.target.form)});
+document.addEventListener("reset",e=>setTimeout(()=>{if(e.target.qr)qrSync(e.target)}));
+async function qrCard(amount,concept){
+  const img=new Image();img.src="/_blob/"+S.qr;await img.decode();
+  const W=640,pad=30,qs=W-pad*2,qh=Math.round(qs*img.height/img.width),H=pad+80+qh+110,c=$("qrc");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#111";x.textAlign="center";
+  x.font="bold 30px Arial";x.fillText(NEG,W/2,pad+30);x.font="20px Arial";x.fillText("Escanea para pagar por QR",W/2,pad+62);
+  x.drawImage(img,pad,pad+80,qs,qh);
+  x.font="bold 44px Arial";x.fillText("Bs "+m(amount),W/2,pad+80+qh+55);
+  x.font="18px Arial";x.fillStyle="#555";x.fillText(concept.slice(0,60),W/2,pad+80+qh+90);
+}
+document.body.addEventListener("click",e=>{
+  const b=e.target.closest(".qrb");if(!b)return;const f=b.form,amt=num(f.qr.value);
+  const concept=f.id==="f-rep"?"Reparación"+(f.cliente.value?" · "+f.cliente.value:""):"Venta"+(f.pid.value?" · "+f.pid.selectedOptions[0].textContent.replace(/ \(stock.*/,""):"");
+  qrCard(amt,concept).then(()=>$("qmodal").classList.remove("hide")).catch(()=>flash("No se pudo cargar el QR"))});
+$("qx").onclick=()=>$("qmodal").classList.add("hide");
+$("qdl").onclick=()=>$("qrc").toBlob(async b=>{try{const dw=await claude.use("downloads");if(!dw||!b)throw 0;await dw.save({filename:"cobro-qr.png",data:b})}catch(x){flash("No se pudo descargar; haz una captura de pantalla")}},"image/png");
+$("qfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!assets)return flash("No se puede subir la imagen");if(f.size>8e6)return flash("La imagen pesa más de 8 MB");
+  try{const old=S.qr,r=await assets.upload(f);await db.doc("config/qr").set({id:r.id});if(old)assets.delete(old).catch(()=>{})}catch(x){flash("No se pudo subir el QR")}e.target.value=""};
+function fillMods(){const f=$("f-cot"),mk=U(f.marca.value),L=S.pan.filter(p=>!mk||p.marca===mk).sort((a,b)=>a.modelo.localeCompare(b.modelo)),h=L.map(p=>`<option value="${esc(p.modelo)}" label="${esc((mk?"":p.marca+" · ")+"Bs "+m(p.minimo))}">`).join("");if($("mods").dataset.h!==h){$("mods").innerHTML=h;$("mods").dataset.h=h}}
+$("f-cot").addEventListener("input",e=>{const f=e.currentTarget;if(e.target.name==="marca")fillMods();if(e.target.name==="marca"||e.target.name==="modelo"){const p=S.pan.find(x=>x.marca===U(f.marca.value)&&x.modelo===U(f.modelo.value));if(p&&/PANTALLA/.test(U(f.servicio.value)))f.precio.value=p.minimo}});
+function showQuote(r){
+  const L=["COTIZACIÓN N° C-"+r.id.slice(0,6).toUpperCase(),"Fecha: "+r.fecha,"Cliente: "+(r.cliente||"SIN NOMBRE"),"Equipo: "+r.marca+" "+r.modelo,"Servicio: "+r.servicio];
+  if(r.nota)L.push("Nota: "+r.nota);
+  L.push("------------------------","PRECIO: Bs "+m(num(r.precio)),"","Cotización, no es comprobante de pago.");
+  $("rcb").innerHTML="<h2>"+esc(NEG)+"</h2>"+esc(L.join("\n"));$("rcb").dataset.t=NEG+"\n"+L.join("\n");$("modal").classList.remove("hide");document.body.classList.add("rcp")}
+let OUT=false,PWT=null;
+const myPw=()=>ADMIN?S.adminPw:S.staff.find(s=>s.id===UID);
+const isUnl=()=>{const h=myPw();if(!h||!h.hash)return true;try{return sessionStorage.getItem("tu")===h.hash}catch(e){return false}};
+function lockUI(){const h=myPw(),need=!!(h&&h.hash),show=!!db&&(OUT||(need&&!isUnl()));$("lock").classList.toggle("hide",!show);if(show){$("lock-msg").textContent=need?"Ingresa tu contraseña para continuar":"Sesión cerrada";$("lock-pw").classList.toggle("hide",!need)}}
+async function hp(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]),b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:100000,hash:"SHA-256"},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const newSalt=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
+$("lock-go").onclick=async()=>{const h=myPw(),need=!!(h&&h.hash);if(need){if(await hp($("lock-pw").value,h.salt)!==h.hash){$("lock-err").textContent="Contraseña incorrecta";return}try{sessionStorage.setItem("tu",h.hash)}catch(e){}}OUT=false;$("lock-pw").value="";$("lock-err").textContent="";lockUI()};
+$("lock-pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("lock-go").click()});
+function waNum(){let n=String(S.wa||"").replace(/\D/g,"");if(n.length===8&&/^[67]/.test(n))n="591"+n;return n}
+function waUrl(t){const n=waNum();if(!n)return"";while(encodeURIComponent(t).length>1900)t=t.slice(0,-100);return"https://wa.me/"+n+"?text="+encodeURIComponent(t)}
+function repText(R,V,A,rango,who){
+  const sum=(a,g)=>a.reduce((s,r)=>s+g(r),0),ef=sum(R,r=>num(r.efectivo))+sum(V,r=>num(r.efectivo)),qr=sum(R,r=>num(r.qr))+sum(V,r=>num(r.qr));
+  const L=["REPORTE - "+NEG,rango];if(who)L.push("Usuario: "+who);
+  L.push("Ingresos: Bs "+m(ef+qr)+" (Efectivo "+m(ef)+" / QR "+m(qr)+")","Reparaciones: "+R.length+" / Ventas: "+V.length,"Pago técnicos (50%): Bs "+m(sum(R,tot)*.5));
+  grp(R,r=>U(r.tecnico)).forEach(x=>L.push("- "+x.k+": "+x.n+" rep. Bs "+m(x.t)));
+  if(ADMIN){const g1=sum(R,gRep),g2=sum(V,gVen);L.push("Ganancia reparaciones: Bs "+m(g1),"Ganancia ventas: Bs "+m(g2),"Ganancia neta: Bs "+m(g1+g2-sum(R,tot)*.5))}
+  L.push("ANULADOS: "+A.length+(A.length?" (Bs "+m(sum(A,tot))+")":""));
+  A.slice(0,10).forEach(r=>L.push("- "+(r.reparacion||r.producto||"")+" "+[r.marca,r.modelo].filter(Boolean).join(" ")+" Bs "+m(tot(r))+" - "+(r.motivo||"")));
+  return L.join("\n")}
+function cierreText(){const f=today();return repText(S.rep.filter(r=>r.fecha===f&&!r.anulada),S.ven.filter(r=>r.fecha===f&&!r.anulada),[...S.rep,...S.ven].filter(r=>r.fecha===f&&r.anulada),"Cierre del "+f,ME||"Usuario")}
+$("logout").onclick=()=>{const t=cierreText(),wa=waUrl(t),a=$("owa");$("orep").textContent=t;a.classList.toggle("hide",!wa);if(wa)a.href=wa;$("onum").textContent=wa?"WhatsApp se abre con el mensaje listo; debes tocar Enviar.":"Falta el número de WhatsApp del administrador (pestaña Usuarios).";$("omodal").classList.remove("hide")};
+$("ocan").onclick=()=>$("omodal").classList.add("hide");
+$("ocopy").onclick=async()=>{try{await navigator.clipboard.writeText($("orep").textContent);flash("Reporte copiado")}catch(e){flash("No se pudo copiar")}};
+$("ook").onclick=()=>{$("omodal").classList.add("hide");try{sessionStorage.removeItem("tu")}catch(e){}OUT=true;lockUI()};
+$("wa-sv").onclick=async()=>{const n=$("wa-in").value.replace(/\D/g,"");if(n.length<8)return flash("Número no válido");try{await db.doc("config/whatsapp").set({numero:n});flash("Número guardado")}catch(e){flash("No se pudo guardar")}};
+const openPw=(who,t)=>{PWT=who;$("pt").textContent=t;$("pin").value="";$("pmodal").classList.remove("hide")};
+$("adm-pw").onclick=()=>openPw("admin","Contraseña del administrador");
+document.body.addEventListener("click",e=>{const b=e.target.closest(".pwb");if(b)openPw(b.dataset.id,"Contraseña del usuario")});
+$("pok").onclick=async()=>{const pw=$("pin").value;if(pw.length<4)return flash("Mínimo 4 caracteres");const salt=newSalt(),hash=await hp(pw,salt);try{if(PWT==="admin"){await db.doc("config/admin").set({salt,hash});try{sessionStorage.setItem("tu",hash)}catch(e){}}else await db.doc("staff/"+PWT).update({salt,hash});$("pmodal").classList.add("hide");flash("Contraseña guardada")}catch(e){flash("No se pudo guardar")}};
+$("prm").onclick=async()=>{try{if(PWT==="admin")await db.doc("config/admin").delete();else await db.doc("staff/"+PWT).update({salt:"",hash:""});$("pmodal").classList.add("hide");flash("Contraseña quitada")}catch(e){flash("No se pudo quitar")}};
+$("pcan").onclick=()=>$("pmodal").classList.add("hide");
+const MARGEN=50;
+const saveCat=async(items,map)=>{await db.doc("catalogo/pantallas").set({items});await db.doc("costos_pan/lista").set({map})};
+document.body.addEventListener("click",async e=>{const b=e.target.closest(".qt");if(!b)return;
+  if(b.classList.contains("cd")){const k=b.dataset.k,map={...S.cosPan};delete map[k];try{await saveCat(S.pan.filter(x=>x.k!==k),map)}catch(x){flash("No se pudo quitar")}return}
+  const r=S.cot.find(x=>x.id===b.dataset.id);if(r)showQuote(r)});
+$("nav").onclick=e=>{if(e.target.dataset.k){cur=e.target.dataset.k;render()}};
+function receipt(c,id){
+  const r=(c==="ventas"?S.ven:S.rep).find(x=>x.id===id);if(!r)return;
+  const L=[NEG,"RECIBO N° "+(c==="ventas"?"V-":"R-")+id.slice(0,6).toUpperCase(),"Fecha: "+r.fecha,"Cliente: "+(r.cliente||"SIN NOMBRE")];
+  if(c==="ventas")L.push("Producto: "+r.producto,"Cantidad: "+(r.cantidad||1));else{L.push("Servicio: "+r.reparacion,"Equipo: "+[r.marca,r.modelo].filter(Boolean).join(" "));if(r.obs)L.push("Estado al ingreso: "+r.obs)}
+  L.push("------------------------","TOTAL: Bs "+m(tot(r)),"Efectivo: Bs "+m(num(r.efectivo)),"QR: Bs "+m(num(r.qr)),"","Atendido por: "+(r.vendedor||r.tecnico||""),"","¡Gracias por su preferencia!");
+  const txt=L.join("\n");$("rcb").innerHTML="<h2>"+esc(NEG)+"</h2>"+esc(L.slice(1).join("\n"));$("rcb").dataset.t=txt;$("modal").classList.remove("hide");document.body.classList.add("rcp");
+}
+$("rclose").onclick=()=>{$("modal").classList.add("hide");document.body.classList.remove("rcp")};
+let AN=null;
+$("aok").onclick=async()=>{const mot=$("amot").value.trim();if(!mot)return $("amot").focus();try{await db.doc(AN.c+"/"+AN.id).update({anulada:true,motivo:mot,anuladaPor:ME||UID,anuladaEn:today()});$("amodal").classList.add("hide")}catch(x){flash("No se pudo anular")}};
+$("acan").onclick=()=>$("amodal").classList.add("hide");
+$("rcopy").onclick=async()=>{try{await navigator.clipboard.writeText($("rcb").dataset.t);flash("Recibo copiado")}catch(e){flash("No se pudo copiar")}};
+document.body.addEventListener("click",async e=>{
+  const rc=e.target.closest(".rc");if(rc)return receipt(rc.dataset.c,rc.dataset.id);
+  const ab=e.target.closest(".ab");if(ab){if(ab.classList.contains("un")){try{await db.doc(ab.dataset.c+"/"+ab.dataset.id).update({anulada:false,motivo:""})}catch(x){flash("No se pudo reactivar")}return}AN={c:ab.dataset.c,id:ab.dataset.id};$("amot").value="";$("amodal").classList.remove("hide");$("amot").focus();return}
+  const a=e.target.closest(".ua");if(a){const role=a.parentNode.querySelector("select").value;try{await db.doc("staff/"+a.dataset.uid).set({role});$("u-q").value="";$("u-res").innerHTML=""}catch(err){flash("No se pudo agregar")}return}
+  const b=e.target.closest(".x");if(!b)return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="¿Seguro?";setTimeout(()=>{b.dataset.sure="";b.textContent="✕"},3000);return}
+  try{const c=b.dataset.c,id=b.dataset.id;await db.doc(c+"/"+id).delete();for(const x of ["costos_rep","costos_ven","costos"])if((c==="reparaciones"&&x==="costos_rep")||(c==="ventas"&&x==="costos_ven")||(c==="productos"&&x==="costos"))db.doc(x+"/"+id).delete().catch(()=>{})}catch(err){flash("No se pudo eliminar")}});
+document.body.addEventListener("change",async e=>{
+  if(e.target.classList.contains("urole")){try{await db.doc("staff/"+e.target.dataset.id).update({role:e.target.value})}catch(x){flash("No se pudo cambiar")}}
+  if(e.target.classList.contains("pm")){const cfg={};ROLES.forEach(([r])=>{cfg[r]={};PERMS.forEach(([k])=>{const c=document.querySelector(`.pm[data-r="${r}"][data-k="${k}"]`);if(c&&c.checked)cfg[r][k]=1})});try{await db.doc("config/roles").set(cfg)}catch(x){flash("No se pudo guardar permisos")}}});
+$("u-q").oninput=async e=>{if(!user)return;const rs=await user.search(e.target.value.trim());$("u-res").innerHTML=rs.filter(p=>p.id!==UID).slice(0,8).map(p=>`<div class="row"><span>${esc(p.name||"Usuario")}</span><select>${ROLES.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><button class="btn ua" data-uid="${esc(p.id)}">Agregar</button></div>`).join("")};
+document.querySelectorAll('input[name=fecha]').forEach(i=>i.value=today());
+$("f-rpt").desde.value=today().slice(0,8)+"01";$("f-rpt").hasta.value=today();
+let RPT={R:[],V:[],A:[]};
+const grp=(a,key,gf,asc)=>{const o={};a.forEach(r=>{const k=key(r)||"—",x=o[k]||(o[k]={k,n:0,q:0,t:0,g:0});x.n++;x.q+=num(r.cantidad||1);x.t+=tot(r);if(ADMIN&&gf)x.g+=gf(r)});return Object.values(o).sort(asc?(x,y)=>x.k.localeCompare(y.k):(x,y)=>y.t-x.t)};
+function renderRpt(){
+  if(!can("reportes")||cur!=="rpt")return;
+  const f=$("f-rpt"),d1=f.desde.value||"0000",d2=f.hasta.value||"9999",ty=f.tipo.value,inD=r=>(r.fecha||"")>=d1&&(r.fecha||"")<=d2,inR=r=>!r.anulada&&inD(r);
+  const R=ty==="ven"?[]:S.rep.filter(inR),V=ty==="rep"?[]:S.ven.filter(inR),A=[...(ty==="ven"?[]:S.rep),...(ty==="rep"?[]:S.ven)].filter(r=>r.anulada&&inD(r));RPT={R,V,A};
+  const sum=(a,g)=>a.reduce((s,r)=>s+g(r),0),ef=sum(R,r=>num(r.efectivo))+sum(V,r=>num(r.efectivo)),qr=sum(R,r=>num(r.qr))+sum(V,r=>num(r.qr)),c=(l,v,p)=>`<div class="card"><small>${l}</small><strong class="${p?"pos":""}">${m(v)}</strong></div>`;
+  const g1=ADMIN?sum(R,gRep):0,g2=ADMIN?sum(V,gVen):0,pg=sum(R,tot)*.5;
+  $("rpt-cards").innerHTML='<div class="cards">'+c("Ingresos",ef+qr)+c("Efectivo",ef)+c("QR",qr)+c("Reparaciones",R.length)+c("Ventas",V.length)+c("A pagar técnicos",pg)+c("Anuladas",A.length)+(ADMIN?c("Ganancia reparaciones",g1,1)+c("Ganancia ventas",g2,1)+c("Ganancia neta",g1+g2-pg,1):"")+"</div>";
+  const G=ADMIN?[{h:"Ganancia",n:1,f:x=>x.g}]:[];
+  table($("rpt-tec"),[{h:"Técnico",f:x=>x.k},{h:"Reparaciones",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t},{h:"Pago (50%)",n:1,f:x=>x.t*.5},...G],grp(R,r=>U(r.tecnico),gRep));
+  table($("rpt-ven"),[{h:"Vendedor",f:x=>x.k},{h:"Ventas",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t},...G],grp(V,r=>U(r.vendedor),gVen));
+  table($("rpt-prod"),[{h:"Producto",f:x=>x.k},{h:"Unidades",n:1,f:x=>x.q},{h:"Total",n:1,f:x=>x.t},...G],grp(V,r=>r.producto,gVen));
+  table($("rpt-tipo"),[{h:"Tipo",f:x=>x.k},{h:"Cantidad",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t},...G],grp(R,r=>U(r.reparacion),gRep));
+  table($("rpt-dia"),[{h:"Fecha",f:x=>x.k},{h:"Movimientos",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t}],grp([...R,...V],r=>r.fecha,null,1));
+  table($("rpt-anu"),[{h:"Fecha",f:r=>r.fecha},{h:"Tipo",f:r=>r.producto?"Venta":"Reparación"},{h:"Cliente",f:r=>r.cliente||"SIN NOMBRE"},{h:"Detalle",f:r=>r.reparacion||r.producto||""},{h:"Total",n:1,f:tot},{h:"Motivo",f:r=>r.motivo||""},{h:"Anulado por",f:r=>(r.anuladaPor||"")+(r.anuladaEn?" · "+r.anuladaEn:"")}],A);
+  const wu=waUrl(repText(R,V,A,"Del "+(f.desde.value||"…")+" al "+(f.hasta.value||"…"),ME)),rw=$("rwa");rw.classList.toggle("hide",!wu);if(wu)rw.href=wu;
+}
+$("f-rpt").addEventListener("input",renderRpt);$("f-rpt").addEventListener("change",renderRpt);
+$("rcsv").onclick=async()=>{
+  const dw=await claude.use("downloads");if(!dw)return flash("La descarga no está disponible");
+  const q=v=>{let t=String(v??"");if(typeof v==="string"&&/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+  const rows=[["Tipo","Fecha","Cliente","Detalle","Total","Efectivo","QR",...(ADMIN?["Ganancia"]:[]),"Estado","Motivo"]];
+  RPT.R.forEach(r=>rows.push(["Reparación",r.fecha,r.cliente||"SIN NOMBRE",(r.reparacion||"")+" "+[r.marca,r.modelo].filter(Boolean).join(" "),tot(r),num(r.efectivo),num(r.qr),...(ADMIN?[gRep(r)]:[]),"ACTIVO",""]));
+  RPT.V.forEach(r=>rows.push(["Venta",r.fecha,r.cliente||"SIN NOMBRE",(r.producto||"")+" x"+(r.cantidad||1),tot(r),num(r.efectivo),num(r.qr),...(ADMIN?[gVen(r)]:[]),"ACTIVO",""]));
+  RPT.A.forEach(r=>rows.push([r.producto?"Venta":"Reparación",r.fecha,r.cliente||"SIN NOMBRE",(r.reparacion||r.producto||"")+" "+[r.marca,r.modelo].filter(Boolean).join(" "),tot(r),num(r.efectivo),num(r.qr),...(ADMIN?[0]:[]),"ANULADO",r.motivo||""]));
+  try{await dw.save({filename:"reporte-"+today()+".csv",data:"\ufeff"+rows.map(x=>x.map(q).join(",")).join("\n")})}catch(e){flash("No se guardó el archivo")}};
+async function resolveCli(d){
+  const n=U(d.cliente),t=(d.telefono||"").trim();if(!n&&!t)return"";
+  const c=S.cli.find(x=>t&&x.telefono===t)||S.cli.find(x=>n&&U(x.nombre)===n&&(!t||!x.telefono));
+  if(c)return c.id;return (await db.collection("clientes").add({nombre:n,telefono:t,creado:today()})).id}
+function wire(){
+  const sub=(col,key,map)=>db.collection(col).onSnapshot(s=>{S[key]=map?Object.fromEntries(s.docs.map(d=>[d.id,d.data()])):s.docs.map(d=>({id:d.id,...d.data()}));live.className="live on";setLive("En vivo");render()},()=>{});
+  sub("reparaciones","rep");sub("ventas","ven");sub("productos","prod");sub("entregas","ent");sub("staff","staff");sub("clientes","cli");db.doc("catalogo/pantallas").onSnapshot(s=>{S.pan=s.exists?(s.data().items||[]):[];render()},()=>{});if(ADMIN)db.doc("costos_pan/lista").onSnapshot(s=>{S.cosPan=s.exists?(s.data().map||{}):{};render()},()=>{});sub("cotizaciones","cot");
+  db.doc("config/whatsapp").onSnapshot(s=>{S.wa=s.exists?(s.data().numero||""):"";render()},()=>{});db.doc("config/admin").onSnapshot(s=>{S.adminPw=s.exists?s.data():null;render()},()=>{});
+  db.doc("config/qr").onSnapshot(s=>{S.qr=s.exists?s.data().id:null;render()},()=>{});
+  db.doc("config/roles").onSnapshot(s=>{S.cfg=s.exists?s.data():{};render()},()=>{});
+  if(ADMIN){sub("costos","cos",1);sub("costos_rep","cosRep",1);sub("costos_ven","cosVen",1)}
+  const go=(id,fn)=>$(id).addEventListener("submit",async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));try{await fn(f,d)}catch(err){flash("No se pudo guardar: "+(err.message||err.code||"error"))}});
+  go("f-rep",async(f,d)=>{
+    if(/^[\d\s.,]+$/.test(d.reparacion.trim()))return flash("La reparación no puede ser solo números");
+    if(!mixOk(d))return flash("Efectivo + QR debe ser igual al monto total");
+    const cid=await resolveCli(d);const o={fecha:d.fecha,cid,cliente:U(d.cliente),telefono:d.telefono.trim(),tecnico:U(d.tecnico),reparacion:U(d.reparacion),marca:mk(d),modelo:U(d.modelo),obs:d.obs.trim(),total:num(d.total),efectivo:num(d.efectivo),qr:num(d.qr)};
+    const file=f.foto.files[0];if(file&&assets)o.foto=(await assets.upload(await shrink(file))).id;
+    const ref=await db.collection("reparaciones").add(o);
+    if(ADMIN&&(d.rtienda||d.rtec))await db.doc("costos_rep/"+ref.id).set({rtienda:num(d.rtienda),rtec:num(d.rtec)});
+    f.reset()});
+  go("f-ven",async(f,d)=>{
+    const p=S.prod.find(x=>x.id===d.pid);if(!p)return flash("Elige un producto");
+    if(!mixOk(d))return flash("Efectivo + QR debe ser igual al total");
+    if(num(d.cantidad)>stock(p.id))return flash("Stock insuficiente: quedan "+stock(p.id));
+    const cid=await resolveCli(d);await db.collection("ventas").add({fecha:d.fecha,vendedor:U(d.vendedor),cid,cliente:U(d.cliente),pid:p.id,producto:p.nombre,cantidad:num(d.cantidad),precio:num(d.precio),total:num(d.total),efectivo:num(d.efectivo),qr:num(d.qr)});
+    f.reset()});
+  go("f-prod",async(f,d)=>{
+    const ref=await db.collection("productos").add({nombre:U(d.nombre),codigo:d.codigo.trim(),marca:mk(d),precio:num(d.precio)});
+    if(ADMIN&&d.costo)await db.doc("costos/"+ref.id).set({costo:num(d.costo)});
+    f.reset()});
+  go("f-ent",async(f,d)=>{
+    if(!S.prod.some(x=>x.id===d.pid))return flash("Elige un producto");
+    await db.collection("entregas").add({fecha:d.fecha,promotor:U(d.promotor),pid:d.pid,cantidad:num(d.cantidad)});
+    f.reset()});
+  go("f-cot",async(f,d)=>{const pk=U(d.marca)+"|"+U(d.modelo),cat=S.pan.find(x=>x.k===pk);if(cat&&/PANTALLA/.test(U(d.servicio))&&num(d.precio)<cat.minimo)return flash("Precio mínimo para este cambio de pantalla: Bs "+m(cat.minimo));const o={fecha:today(),cliente:U(d.cliente),marca:U(d.marca),modelo:U(d.modelo),servicio:U(d.servicio),precio:num(d.precio),nota:d.nota.trim(),pk:cat?pk:""};const ref=await db.collection("cotizaciones").add(o);f.reset();showQuote({id:ref.id,...o})});
+  go("f-cat",async(f,d)=>{const marca=U(d.marca),modelo=U(d.modelo),costo=num(d.precio),k=marca+"|"+modelo,items=S.pan.filter(x=>x.k!==k);items.push({k,marca,modelo,minimo:costo+MARGEN});await saveCat(items,{...S.cosPan,[k]:costo});f.reset()});
+  go("f-imp",async(f,d)=>{
+    const mp=new Map(S.pan.map(x=>[x.k,x])),map={...S.cosPan},rows=d.txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,600);let ok=0,bad=0;
+    for(const l of rows){let p=l.split(/\t|;/);if(p.length<3)p=l.split(",");if(p.length<3){bad++;continue}
+      const marca=U(p[0]),modelo=U(p.slice(1,-1).join(" ")),costo=parseFloat(String(p[p.length-1]).replace(",","."));
+      if(!marca||!modelo||isNaN(costo)){bad++;continue}
+      const k=marca+"|"+modelo;mp.set(k,{k,marca,modelo,minimo:costo+MARGEN});map[k]=costo;ok++}
+    await saveCat([...mp.values()],map);flash(ok+" importados"+(bad?", "+bad+" omitidos":""));f.reset()});
+  go("f-cli",async(f,d)=>{const n=U(d.nombre),t=d.telefono.trim();if(!n&&!t)return flash("Escribe un nombre o un teléfono");await db.collection("clientes").add({nombre:n,telefono:t,creado:today()});f.reset()});
+  setTimeout(()=>{if(!live.classList.contains("on"))setLive("Sin respuesta de la base de datos")},10000);
+}
+(async()=>{
+  try{user=await claude.use("user");db=await claude.use("db");assets=await claude.use("assets")}catch(e){}
+  if(!db||!user){setLive("Inicia sesión para usar el sistema");render();return}
+  UID=await user.id();ADMIN=(await user.isOwner())||(await user.canEdit());
+  try{ME=((await user.me())||{}).name||""}catch(e){}
+  $("f-ven").vendedor.value=ME;
+  db.doc("staff/"+UID).onSnapshot(s=>{ROLE=s.exists?s.data().role:null;render()},()=>{});
+  wire();render();
+})();
+</script>
+</body>
+</html>
