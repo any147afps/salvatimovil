@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tienda de Celulares</title>
+<meta name="description" content="Sistema de gestión para tienda de accesorios y reparación de celulares">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#667085;--bd:#e3e6ea;--ac:#1d6fe8;--ok:#118a4a;--bad:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1d2127;--tx:#eceff3;--mu:#98a2b3;--bd:#2d333b;--ac:#5b9bff;--ok:#3ccf82;--bad:#ff7a7a}}
+:root[data-theme="dark"]{--bg:#14171b;--card:#1d2127;--tx:#eceff3;--mu:#98a2b3;--bd:#2d333b;--ac:#5b9bff;--ok:#3ccf82;--bad:#ff7a7a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 Arial,Helvetica,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+h1{font-size:18px;margin:0;flex:1}h3{margin:16px 0 8px;font-size:15px}
+.live{font-size:12px;color:var(--mu)}.live b{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mu);margin-right:5px}.live.on b{background:var(--ok)}
+nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap;font:inherit}
+nav button.a{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{padding:0 16px 24px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}
+.card small{color:var(--mu);display:block}.card strong{font-size:20px}.pos{color:var(--ok)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}
+input,select,textarea{padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit;width:100%}
+input:disabled{opacity:.5;cursor:not-allowed}
+input:required,select:required,.req{border-color:var(--bad)!important;border-width:1.5px}
+input:required::placeholder,.req::placeholder{color:var(--bad);opacity:.85}
+.mc{display:grid;gap:6px;align-content:start}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:9px;cursor:pointer;font:inherit}
+.x,.rc,.ab,.qt,.pwb,.ope{background:none;border:0;cursor:pointer;font-size:16px}.x{color:var(--bad)}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{font-size:12px;color:var(--mu);text-transform:uppercase}
+td.n,th.n{text-align:right}
+.msg{color:var(--mu);padding:14px}.hide{display:none!important}
+.thumb{width:38px;height:38px;object-fit:cover;border-radius:6px;vertical-align:middle}
+.row{display:flex;gap:8px;align-items:center;padding:6px 0}.row span{flex:1}.row select{width:auto}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.rcb{background:#fff;color:#111;border-radius:10px;padding:20px;width:100%;max-width:380px;font-family:"Courier New",monospace;font-size:13px;white-space:pre-wrap}
+.rcb h2{margin:0 0 6px;font:bold 16px Arial;text-align:center}
+.macts{display:flex;gap:8px;margin-top:12px;justify-content:center}
+@media print{nav,form,.macts{display:none!important}body.rcp>*:not(#modal){display:none!important}body.rcp #modal{position:static;background:#fff;padding:0}body.rcp #modal .msg{display:none}body.rcp .rcb{max-width:80mm;margin:0 auto;border-radius:0;font-size:12px;padding:0}}
+</style>
+</head>
+<body>
+<header><h1>📱 Tienda de Celulares</h1><span class="live" id="live"><b></b><span>Conectando…</span></span><button class="btn" id="logout" style="background:var(--mu)">Cerrar sesión</button></header>
+<nav id="nav"></nav>
+<main>
+<p class="msg hide" id="noacc"></p>
+<section id="v-res" class="hide"></section>
+<section id="v-rec" class="hide">
+<form id="f-rec"><input name="fecha" type="text" readonly title="La fecha es automática" style="opacity:.8"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" class="req" placeholder="Teléfono cliente (o CI) *"><input name="ci" class="req" placeholder="Carnet de identidad (o teléfono) *" autocomplete="off"><input name="tecnico" placeholder="Técnico que toma el trabajo" required list="tecs"><input name="reparacion" placeholder="Trabajo / falla (escribe para buscar)" required list="reps" autocomplete="off"><span class="mc"><select name="marca" required><option value="" disabled selected>Marca</option><option>SAMSUNG</option><option>XIAOMI</option><option>TECNO</option><option>INFINIX</option><option>HUAWEI</option><option>APPLE</option><option>HONOR</option><option>ALCATEL</option><option>VIVO</option><option>REALME</option><option>ZTE</option><option>OTRO</option></select><input name="marca_otro" class="hide" placeholder="Escribe la marca"></span><input name="modelo" placeholder="Modelo"><input name="obs" placeholder="Estado en que llega (golpes, rayones…)"><input name="foto" type="file" accept="image/*" capture="environment" title="Foto del teléfono al llegar"><input name="monto" type="number" min="0.01" step="any" placeholder="Monto del trabajo" required><input name="total" type="number" min="0" step="any" placeholder="Adelanto (opcional)"><input name="efectivo" type="number" min="0" step="any" placeholder="Efectivo" disabled><input name="qr" type="number" min="0" step="any" placeholder="QR" disabled><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><button class="btn">Recibir equipo</button></form>
+<div class="macts" style="justify-content:flex-start;margin:0 0 8px"><select id="rec-f" style="width:auto"><option value="pend">Pendientes</option><option value="entr">Entregados</option><option value="todos">Todos</option></select></div>
+<div class="wrap" id="t-rec"></div></section>
+<section id="v-rep" class="hide">
+<form id="f-rep"><input name="fecha" type="text" readonly title="La fecha es automática" style="opacity:.8"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><input name="ci" placeholder="Carnet de identidad (CI)" autocomplete="off"><input name="tecnico" placeholder="Técnico" required list="tecs"><input name="reparacion" placeholder="Reparación (escribe para buscar)" required list="reps" autocomplete="off"><span class="mc"><select name="marca" required><option value="" disabled selected>Marca</option><option>SAMSUNG</option><option>XIAOMI</option><option>TECNO</option><option>INFINIX</option><option>HUAWEI</option><option>APPLE</option><option>HONOR</option><option>ALCATEL</option><option>VIVO</option><option>REALME</option><option>ZTE</option><option>OTRO</option></select><input name="marca_otro" class="hide" placeholder="Escribe la marca"></span><input name="modelo" placeholder="Modelo"><input name="obs" placeholder="Estado en que llega (golpes, rayones…)"><input name="foto" type="file" accept="image/*" capture="environment" title="Foto del teléfono al llegar" id="fotoin"><input name="total" type="number" min="0.01" step="any" placeholder="Monto reparación" required><input name="efectivo" type="number" min="0" step="any" placeholder="Efectivo" disabled><input name="qr" type="number" min="0" step="any" placeholder="QR" disabled><input class="adm" name="rtienda" type="number" min="0" step="any" placeholder="Repuesto tienda"><input class="adm" name="rtec" type="number" min="0" step="any" placeholder="Repuesto técnico"><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><button class="btn">Agregar cobro</button></form>
+<datalist id="tecs"></datalist><datalist id="reps"></datalist><datalist id="clis"></datalist>
+<div class="wrap" id="t-rep"></div></section>
+<section id="v-ven" class="hide">
+<form id="f-ven"><input name="fecha" type="text" readonly title="La fecha es automática" style="opacity:.8"><input name="vendedor" placeholder="Vendedor" readonly title="Es el usuario con el que entraste" style="opacity:.8"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><input name="ci" placeholder="Carnet de identidad (CI)" autocomplete="off"><select name="pid" required></select><input name="cantidad" type="number" min="1" step="1" value="1" required><input name="precio" type="number" min="0" step="any" placeholder="Precio unitario" required><input name="descuento" class="dsc hide" type="number" min="0" step="any" placeholder="Descuento (Bs)"><input name="total" type="number" placeholder="Total" readonly><input name="efectivo" type="number" min="0" step="any" placeholder="Efectivo" disabled><input name="qr" type="number" min="0" step="any" placeholder="QR" disabled><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><button class="btn">Agregar venta</button></form>
+<div class="wrap" id="t-ven"></div></section>
+<section id="v-prod" class="hide">
+<form id="f-prod"><input name="nombre" placeholder="Producto" required><input name="codigo" placeholder="Código de barras"><span class="mc"><select name="marca"><option value="" selected>Marca</option><option>SAMSUNG</option><option>XIAOMI</option><option>TECNO</option><option>INFINIX</option><option>HUAWEI</option><option>APPLE</option><option>HONOR</option><option>ALCATEL</option><option>VIVO</option><option>REALME</option><option>ZTE</option><option>OTRO</option></select><input name="marca_otro" class="hide" placeholder="Escribe la marca"></span><input name="precio" type="number" min="0" step="any" placeholder="Precio de venta" required><input class="adm" name="costo" type="number" min="0" step="any" placeholder="Costo (solo admin)"><button class="btn">Agregar producto</button></form>
+<div class="wrap" id="t-prod"></div></section>
+<section id="v-ent" class="hide">
+<form id="f-ent"><input name="fecha" type="date" required><input name="promotor" placeholder="Promotor" required><select name="pid" required></select><input name="cantidad" type="number" min="1" step="1" placeholder="Cantidad entregada" required><button class="btn">Registrar entrega</button></form>
+<div class="wrap" id="t-ent"></div></section>
+<section id="v-pag" class="hide"><p class="msg" style="padding-left:0">El pago se calcula sobre trabajos completos y entregados. Lo cobrado como adelanto de un equipo pendiente queda "en espera". Cada técnico tiene su propio porcentaje (por defecto 50%) y al pagar puedes aplicar un descuento en Bs.</p><div class="wrap" id="t-pag"></div>
+<h3>Pagos realizados</h3><div class="wrap" id="t-pagh"></div></section>
+<section id="v-cli" class="hide">
+<form id="f-cli"><input name="nombre" placeholder="Nombre (opcional)"><input name="telefono" placeholder="Teléfono"><input name="ci" placeholder="Carnet de identidad (CI)" autocomplete="off"><button class="btn">Registrar cliente</button></form>
+<p class="msg" style="padding-left:0">Puedes registrar un cliente sin nombre (solo teléfono). Los clientes también se guardan solos al cobrar una reparación o venta.</p>
+<div class="wrap" id="t-cli"></div></section>
+<section id="v-rpt" class="hide">
+<form id="f-rpt"><span class="mc"><small>Desde</small><input name="desde" type="date"></span><span class="mc"><small>Hasta</small><input name="hasta" type="date"></span><span class="mc"><small>Incluir</small><select name="tipo"><option value="todo">Reparaciones y ventas</option><option value="rep">Solo reparaciones</option><option value="ven">Solo ventas</option></select></span><span class="mc"><small>&nbsp;</small><button class="btn" type="button" id="rcsv">Descargar CSV</button></span><span class="mc"><small>&nbsp;</small><a class="btn" id="rwa" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Enviar por WhatsApp</a></span><span class="mc"><small>&nbsp;</small><button class="btn" type="button" id="rprt" style="background:var(--mu)">Imprimir</button></span></form>
+<div id="rpt-cards"></div>
+<h3>Por usuario que registró</h3><div class="wrap" id="rpt-usr"></div>
+<h3>Por técnico</h3><div class="wrap" id="rpt-tec"></div>
+<h3>Por vendedor</h3><div class="wrap" id="rpt-ven"></div>
+<h3>Por producto</h3><div class="wrap" id="rpt-prod"></div>
+<h3>Por tipo de reparación</h3><div class="wrap" id="rpt-tipo"></div>
+<h3>Por día</h3><div class="wrap" id="rpt-dia"></div>
+<h3>Anulados</h3><div class="wrap" id="rpt-anu"></div>
+<p class="msg" style="padding-left:0">Para PDF o papel usa el botón Imprimir.</p></section>
+<section id="v-cot" class="hide">
+<form id="f-cot"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><input name="marca" placeholder="Marca" list="brands" autocomplete="off" required><input name="modelo" placeholder="Modelo (escribe para buscar)" list="mods" autocomplete="off" required><input name="servicio" value="CAMBIO DE PANTALLA" list="reps" autocomplete="off" required><input name="precio" type="number" min="0" step="any" placeholder="Precio" required><input name="nota" placeholder="Nota (calidad, garantía…)"><button class="btn">Generar cotización</button></form>
+<datalist id="brands"></datalist><datalist id="mods"></datalist>
+<h3>Cotizaciones recientes</h3><div class="wrap" id="t-cot"></div>
+<div class="adm"><h3>Lista de pantallas (costo técnico + Bs 50 de ganancia mínima)</h3>
+<form id="f-cat"><input name="marca" placeholder="Marca" list="brands" autocomplete="off" required><input name="modelo" placeholder="Modelo" required><input name="precio" type="number" min="0" step="any" placeholder="Costo (precio técnico)" required><button class="btn">Agregar a la lista</button></form>
+<form id="f-imp" style="grid-template-columns:1fr"><textarea name="txt" rows="5" placeholder="Pega aquí tu lista: MARCA;MODELO;COSTO (una por línea, o cópiala desde Excel)" required></textarea><button class="btn">Importar lista</button></form>
+<div class="wrap" id="t-cat"></div></div>
+</section>
+<section id="v-caj" class="hide">
+<div class="wrap" id="t-caj"></div>
+<p class="msg" style="padding-left:0">Esperado = apertura + efectivo cobrado por ese usuario entre la apertura y el cierre (sin contar anulados). Diferencia = efectivo contado al cerrar − esperado. Solo el administrador ve estos montos.</p></section>
+<section id="v-usr" class="hide">
+<h3>Usuarios del sistema</h3>
+<div class="macts" style="justify-content:flex-start;margin:0 0 8px"><button class="btn" id="op-new">+ Nuevo usuario</button></div>
+<div class="wrap" id="t-ops"></div>
+<p class="msg" style="padding-left:0">Cada usuario crea su propia contraseña la primera vez que entra. Con 🔑 se la restableces para que cree una nueva.</p>
+<h3>Respaldo de datos</h3><div class="card"><p class="msg" style="padding:0 0 8px">Los datos se guardan en <b>este navegador y este equipo</b>. Descarga un respaldo seguido para no perderlos, y úsalo para pasar la información a otro equipo.</p><div class="macts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="bk-dl">Descargar respaldo</button><label class="btn" style="background:var(--mu);cursor:pointer">Restaurar respaldo<input id="bk-up" type="file" accept=".json,application/json" class="hide"></label></div></div>
+<h3>WhatsApp del administrador</h3><div class="card"><input id="wa-in" placeholder="Número con código de país (ej. 59171234567)" inputmode="tel"><div class="macts"><button class="btn" id="wa-sv">Guardar número</button></div><p class="msg" style="padding:6px 0">Al cerrar sesión se abre WhatsApp con el reporte listo para enviar a este número.</p></div>
+<h3>QR de pago</h3><div class="card"><img id="qprev" class="hide" style="max-width:180px;display:block;margin-bottom:8px" alt="QR de pago"><input id="qfile" type="file" accept="image/*"><p class="msg" style="padding:6px 0">Sube la imagen del QR de cobro de la tienda. Se mostrará al cliente cuando pague por QR.</p></div>
+</section>
+</main>
+<div id="lock" class="hide" style="position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="width:100%;max-width:340px;text-align:center"><h2 style="margin:0 0 8px">📱 Tienda de Celulares</h2><p class="msg" id="lock-msg"></p><input id="lock-n" class="hide" placeholder="Nombre completo" style="margin-bottom:8px"><input id="lock-u" placeholder="Usuario" autocomplete="username" autocapitalize="none" style="margin-bottom:8px"><input id="lock-pw" type="password" placeholder="Contraseña" autocomplete="current-password"><input id="lock-pw2" class="hide" type="password" placeholder="Repite la contraseña" autocomplete="new-password" style="margin-top:8px"><div class="macts"><button class="btn" id="lock-go">Entrar</button></div><p class="msg" id="lock-err" style="color:var(--bad)"></p></div></div>
+<div id="omodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:420px"><b>Cerrar sesión</b><pre id="orep" style="white-space:pre-wrap;font:12px/1.4 monospace;max-height:40vh;overflow:auto;margin:8px 0"></pre><div class="macts" style="flex-wrap:wrap"><a class="btn" id="owa" target="_blank" rel="noopener" style="text-decoration:none">Enviar reporte por WhatsApp</a><button class="btn" id="ocopy" style="background:var(--mu)">Copiar</button><button class="btn" id="ook" style="background:var(--bad)">Cerrar sesión</button><button class="btn" id="ocan" style="background:var(--mu)">Cancelar</button></div><p class="msg" id="onum"></p></div></div>
+<div id="tmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:380px"><b id="t-t"></b><p class="msg" id="t-net" style="padding:8px 0"></p><small>Porcentaje de pago (%)</small><input id="t-pct" type="number" min="0" max="100" step="any"><small>Descuento en Bs (opcional)</small><input id="t-desc" type="number" min="0" step="any"><small>Nota (opcional)</small><input id="t-nota"><div class="macts" style="flex-wrap:wrap"><button class="btn" id="t-pay">Registrar pago</button><button class="btn" id="t-sv" style="background:var(--ok)">Solo guardar %</button><button class="btn" id="t-cn" style="background:var(--mu)">Cancelar</button></div></div></div>
+<div id="emodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:55"><div class="card" style="width:100%;max-width:380px;max-height:90vh;overflow:auto"><b>Cobrar y entregar equipo</b><p class="msg" id="dlv-i" style="padding:6px 0"></p>
+<form id="f-dlv" style="grid-template-columns:1fr;border:0;padding:0;margin:0;background:none"><small>Monto final del trabajo</small><input name="monto" type="number" min="0.01" step="any" required><small>Saldo a cobrar (monto − adelanto)</small><input name="total" type="number" readonly><input name="efectivo" type="number" min="0" step="any" placeholder="Efectivo" disabled><input name="qr" type="number" min="0" step="any" placeholder="QR" disabled><input class="adm" name="rtienda" type="number" min="0" step="any" placeholder="Repuesto tienda"><input class="adm" name="rtec" type="number" min="0" step="any" placeholder="Repuesto técnico"><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><div class="macts"><button class="btn">Cobrar y entregar</button><button type="button" class="btn" id="dlv-cn" style="background:var(--mu)">Cancelar</button></div></form></div></div>
+<div id="cmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:80"><div class="card" style="width:100%;max-width:340px"><b id="c-t">Apertura de caja</b><p class="msg" id="c-d" style="padding:6px 0"></p><input id="c-m" type="number" min="0" step="any" placeholder="Efectivo en caja (Bs)" inputmode="decimal"><div class="macts"><button class="btn" id="c-ok">Abrir caja</button><button class="btn hide" id="c-cn" style="background:var(--mu)">Cancelar</button></div></div></div>
+<div id="opmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:380px;max-height:90vh;overflow:auto"><b id="op-t">Nuevo usuario</b><input id="op-n" placeholder="Nombre completo" style="margin-top:8px"><input id="op-u" placeholder="Usuario (para entrar)" autocapitalize="none" style="margin-top:8px"><label style="display:flex;gap:6px;align-items:center;padding:8px 0"><input type="checkbox" id="op-a" style="width:auto"> Administrador (puede todo)</label><div id="op-p"></div><div class="macts" style="flex-wrap:wrap"><button class="btn" id="op-ok">Guardar</button><button class="btn" id="op-cn" style="background:var(--mu)">Cancelar</button></div></div></div>
+<div id="pmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:340px"><b id="pt">Contraseña</b><input id="pin" type="password" placeholder="Nueva contraseña (mínimo 4)" autocomplete="new-password" style="margin-top:8px"><div class="macts" style="flex-wrap:wrap"><button class="btn" id="pok">Guardar</button><button class="btn" id="prm" style="background:var(--bad)">Restablecer</button><button class="btn" id="pcan" style="background:var(--mu)">Cancelar</button></div></div></div>
+<div id="qmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60"><div style="text-align:center"><canvas id="qrc" style="max-width:100%;max-height:75vh;background:#fff;border-radius:10px"></canvas><div class="macts"><button class="btn" id="qdl">Descargar imagen</button><button class="btn" id="qx" style="background:var(--mu)">Cerrar</button></div></div></div>
+<div id="amodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60"><div class="card" style="width:100%;max-width:360px"><b>Anular registro</b><p class="msg" style="padding:6px 0">Indica el motivo. El registro queda guardado pero no cuenta en los totales, y una venta anulada devuelve el stock.</p><input id="amot" placeholder="Motivo de la anulación"><div class="macts"><button class="btn" id="aok" style="background:var(--bad)">Anular</button><button class="btn" id="acan" style="background:var(--mu)">Cancelar</button></div></div></div>
+<div id="modal" class="hide"><div><div class="rcb" id="rcb"></div><div class="macts" style="flex-wrap:wrap"><a class="btn" id="rwc" target="_blank" rel="noopener" style="text-decoration:none">Enviar al cliente por WhatsApp</a><button class="btn" id="rprint" style="background:var(--ok)">Imprimir</button><button class="btn" id="rdl" style="background:var(--mu)">Descargar imagen</button><button class="btn" id="rcopy">Copiar texto</button><button class="btn" id="rclose" style="background:var(--mu)">Cerrar</button></div><p class="msg" id="rwn" style="color:#fff;text-align:center;padding:6px 0"></p><p class="msg" style="color:#fff;text-align:center">Imprime este recibo con el botón Imprimir, o descarga la imagen</p></div></div>
+<script>
+/* Aviso de errores en pantalla (ayuda a diagnosticar) */
+(function(){
+  function bar(t){let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:999;background:#c62828;color:#fff;padding:8px 12px;font:13px Arial;display:flex;gap:8px;align-items:center";b.innerHTML='<span id="errtxt" style="flex:1"></span><button style="border:0;border-radius:4px;padding:2px 8px;cursor:pointer" onclick="this.parentNode.remove()">✕</button>';document.body.appendChild(b)}b.querySelector("#errtxt").textContent=t}
+  window.addEventListener("error",e=>bar("Error: "+(e.message||"desconocido")+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":"")));
+  window.addEventListener("unhandledrejection",e=>bar("Error: "+((e.reason&&e.reason.message)||e.reason)));
+  window.addEventListener("DOMContentLoaded",()=>{if(!window.isSecureContext||!(window.crypto&&crypto.subtle))bar("Abre esta página con https:// para que funcionen las contraseñas (en Netlify ya es https).")});
+})();
+</script>
+<script>
+/* ===== Capa de datos local =====
+   Guarda todo en este navegador (IndexedDB). No necesita servidor ni cuentas externas. */
+(function(){
+  const SEED=[["ZTE","ZTE A7s",160],["ZTE","ZTE A51/A71",160],["ZTE","ZTE A54/A34",160],["ZTE","ZTE V20 SMART",170],["ZTE","ZTE V50 Desing",170],["ZTE","ZTE V50 Smart",180],["ZTE","ZTE V60",200],["ZTE","ZTE NUBIA NEO 2",260],["ZTE","ZTE V40 Desing",160],["ZTE","ZTE V40 SMART",160],["ZTE","ZTE V40",160],["ZTE","ZTE V40 VITA",160],["VIVO","ViVo Y20/Y20i/Y21s",160],["FREEYOND","Freeyond M5A",250],["FREEYOND","Freeyond F9",220],["BLU","Blu G73",180],["APPLE","6s",150],["APPLE","6S PLUS",160],["APPLE","7G",150],["APPLE","7 Plus",160],["APPLE","8G",150],["APPLE","8 Plus",160],["APPLE","X GX",430],["APPLE","XS GX",430],["APPLE","11 GX",260],["APPLE","XS MAX GX",550],["APPLE","XR GX",260],["APPLE","11 GX 2",280],["APPLE","11 pro GX",520],["APPLE","11 pro max GX",630],["APPLE","12 GX",670],["APPLE","12 pro GX",670],["APPLE","13 GX",900],["APPLE","13 pro GX",1000],["APPLE","13 pro max GX",1500],["TECNO","Spark 6 Go",140],["TECNO","Spark 6/Pova/Camon16/Hot 10",160],["INFINIX","Spark 6/Pova/Camon16/Hot 10",160],["TECNO","Spark 7/7T",150],["TECNO","Spark 8C",150],["TECNO","Spark Go 2022",150],["TECNO","Spark Go 2023",150],["TECNO","Spark Go 2024 CDOT",150],["TECNO","Spark Go 2024 TXD",160],["TECNO","Spark Go 2024 DJN",170],["TECNO","Spark Go 1 TXD",160],["TECNO","Spark 10 Pro",190],["TECNO","Spark 20 Pro",190],["TECNO","Pova 2/3",200],["TECNO","Pova 4",170],["TECNO","Pova 5",190],["TECNO","Camon 17 Pro",190],["TECNO","Camon 18P",190],["TECNO","Camon 17P",180],["INFINIX","Hot 50i",170],["INFINIX","Hot 10",160],["INFINIX","Hot 10 Play",160],["INFINIX","Hot 11 Play",160],["INFINIX","Hot 12/12 Play",160],["INFINIX","Hot 20/20 Play",160],["INFINIX","Smart 9",160],["INFINIX","Smart 9 TXD /DPT",170],["INFINIX","Note 12 Incell",210],["REALME","Realme C3",150],["REALME","Realme C11 2021",150],["REALME","Realme C21y",150],["REALME","Realme C35",160],["REALME","Realme C53",170],["REALME","Realme C55",170],["REALME","Realme C65",170],["REALME","Realme C67 4G",170],["REALME","Realme 8 5g",170],["REALME","Realme 8i",170],["REALME","Realme 9i",170],["REALME","Realme 7 4G",160],["REALME","Realme 6",160],["REALME","Realme 6 Pro",250],["REALME","Realme C75",240],["REALME","Realme Note 50",170],["REALME","Realme 11 5g",170],["REALME","Realme 7 Pro Incell",180],["REALME","Realme 9 Pro/9Pro+",180],["REALME","Realme GT Neo2 Incell",190],["REALME","Realme GT Master Edition Incell",190],["XIAOMI","Redmi A1/A2",150],["XIAOMI","RDM 9",150],["XIAOMI","RDM 9A/C",150],["XIAOMI","RDM 9T",150],["XIAOMI","RDM 10 4G",160],["XIAOMI","RDM 10 5G",160],["XIAOMI","RDM NOTE 10 5G",160],["XIAOMI","Note 7",150],["XIAOMI","Note 8",150],["XIAOMI","Note 8 Pro",150],["XIAOMI","Note 9",150],["XIAOMI","Note 10 4G /10s Incell",170],["XIAOMI","Note 10 4g /10s Oled",410],["XIAOMI","Note 11/11s/12s Incell",180],["XIAOMI","Note 11/11s/12s Oled",430],["XIAOMI","Note 10 Pro 4g Incell",180],["XIAOMI","Note 10 Pro Incell",180],["XIAOMI","Note 10 Pro Oled",470],["XIAOMI","Note 11 Pro Incell",180],["XIAOMI","Note 11 Pro Oled",470],["XIAOMI","Note 11 Pro+ Incell",180],["XIAOMI","Note 11 Pro + Oled",460],["XIAOMI","Note 12 4G Oled",500],["XIAOMI","Note 12 4G Incell",190],["XIAOMI","Note 12 Pro 4G Incell",180],["XIAOMI","Note 12 Pro 4G Oled",470],["XIAOMI","Note 13 Pro 5G Incell",200],["XIAOMI","Mi 9T/9T Pro Incell",200],["XIAOMI","Mi 9T/9T Pro Oled",500],["XIAOMI","Mi 10 Curvo",550],["XIAOMI","Mi 10T/10T Pro Ori",250],["XIAOMI","Mi 10 Lite Incell",200],["XIAOMI","Mi 11T Oled",580],["XIAOMI","Mi 11T Incell",220],["XIAOMI","Mi 11T Pro Oled",580],["XIAOMI","Mi 11T Pro Incell",220],["XIAOMI","Poco M3",150],["XIAOMI","Poco M3 Pro Pro",170],["XIAOMI","Poco M6 Pro 5G",170],["XIAOMI","Poco M6 Pro 4G Incell",220],["XIAOMI","Poco M6 Pro 4G Oled",550],["XIAOMI","Poco X3 Copia",170],["XIAOMI","Poco X3 GT Copa",170],["XIAOMI","Poco X6 Pro 5G Oled",630],["XIAOMI","Poco F3 5G Incell",220],["XIAOMI","Poco F3 5G Oled",500],["HUAWEI","Y5 2019",140],["HUAWEI","Y6 2019",150],["HUAWEI","Y6P",150],["HUAWEI","Y7P",160],["HUAWEI","Y7A",160],["HUAWEI","Y9 2019 Copia",160],["HUAWEI","Y9 2019 Ori",200],["HUAWEI","Y9 Prime Copia",160],["HUAWEI","Y9 Prime Ori",200],["HUAWEI","Y9s Copia",160],["HUAWEI","Y9s Ori",200],["HUAWEI","Y9A Copia",180],["HUAWEI","Y9A Ori",210],["HUAWEI","Mate 20 Ori",350],["HUAWEI","Mate 20 Lite",160],["HUAWEI","Mate 10 Lite",150],["HUAWEI","Mate 10 Pro Incell",250],["HUAWEI","P20 lite",150],["HUAWEI","P20 Pro Incell",260],["HUAWEI","P30 Incell",260],["HUAWEI","P30 lite Copia",160],["HUAWEI","P30 Lite Ori",200],["HUAWEI","P40 Lite Copia",160],["HUAWEI","P40 Lite Ori",200],["HUAWEI","Nova 9SE Ori",250],["HONOR","Honor X5",150],["HONOR","Honor X5B/Honor X5B Plus",160],["HONOR","Honor X6 /X6s",160],["HONOR","Honor X6A",160],["HONOR","Honor X6B",160],["HONOR","Honor X7 Version B",160],["HONOR","Honor X7A",160],["HONOR","Honor X7B Ori",200],["HONOR","Honor X7C",180],["HONOR","Honor X8 Copia",170],["HONOR","Honor X8 Ori",200],["HONOR","Honor X8A Copia",170],["HONOR","Honor X8A Ori",200],["HONOR","Honor X8B Oled",530],["HONOR","Honor X8B Incell",260],["HONOR","Honor X9 4G",190],["HONOR","Honor 50 Lite Copia",190],["HONOR","Honor 50 Lite Ori",220],["HONOR","Honor 50",550],["HONOR","Honor 70",550],["HONOR","Honor 90",550],["SAMSUNG","J5 Prime",140],["SAMSUNG","J7 Prime",140],["SAMSUNG","A01 Core",140],["SAMSUNG","A01M",140],["SAMSUNG","A02/A12 Universal",140],["SAMSUNG","A02s/A03s/A03",140],["SAMSUNG","A03 Core",140],["SAMSUNG","A04",140],["SAMSUNG","A04E",140],["SAMSUNG","A05",150],["SAMSUNG","A05s",170],["SAMSUNG","A06",170],["SAMSUNG","A10",140],["SAMSUNG","A10s",140],["SAMSUNG","A11",150],["SAMSUNG","A12/M12/A02 Universal",140],["SAMSUNG","A13 4g M336B",150],["SAMSUNG","A14 5G",170],["SAMSUNG","A20s",140],["SAMSUNG","A21s",140],["SAMSUNG","A22 5g",170],["SAMSUNG","A23 4G A235F",150],["SAMSUNG","A23 /M23 M236B",150],["SAMSUNG","A23 4G M336B",150],["SAMSUNG","A23 5G",150],["SAMSUNG","M31 Incell C/M",190],["SAMSUNG","M22 Incell C/M",180],["SAMSUNG","M32 Incell C/M",190],["SAMSUNG","M51 Incell C/M infinita",200],["SAMSUNG","M51 Oled C/M infinita",500],["SAMSUNG","A15 Incell S/M",180],["SAMSUNG","A15 Incell C/M",200],["SAMSUNG","A20 Incell C/M",170],["SAMSUNG","A22 incell C/M",180],["SAMSUNG","A24 Incell C/M",200],["SAMSUNG","A24 Oled C/M infinita",500],["SAMSUNG","A25 Incell S/M",180],["SAMSUNG","A25 Incell C/M",200],["SAMSUNG","A30/A50 Incell C/M",180],["SAMSUNG","A30s Incell C/M",180],["SAMSUNG","A31 Incell C/M",180],["SAMSUNG","A31 Oled C/M",390],["SAMSUNG","A32 4G Incell C/M",200],["SAMSUNG","A32 4G Oled C/M",420],["SAMSUNG","A33 Incell C/M",220],["SAMSUNG","A33 Oled C/M",450],["SAMSUNG","A34 Incell C/M",230],["SAMSUNG","A34 Oled C/M infinita",530],["SAMSUNG","A51 Incell C/M infinita",190],["SAMSUNG","A51 Oled C/M infinita",430],["SAMSUNG","A52 Incell C/M infinita",230],["SAMSUNG","A52 Oled C/M infinita",480],["SAMSUNG","A53 Oled C/M infinita",490],["SAMSUNG","A54 Oled C/M infinita",520],["SAMSUNG","A70 Incell C/M infinita",190],["SAMSUNG","A70 Oled C/M infinita",620],["SAMSUNG","A71 Incell C/M Infinita",200],["SAMSUNG","A71 Oled C/M Infinita",480],["SAMSUNG","A72 Oled C/M Infinita",530],["SAMSUNG","S20 FE Incell C/M Infinita",380]];
+  let idb=null,mem={},blobs={},urls={},subs=[];
+  const bc=("BroadcastChannel" in window)?new BroadcastChannel("tienda_celulares"):null;
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const clone=v=>v===undefined?v:(typeof structuredClone==="function"?structuredClone(v):JSON.parse(JSON.stringify(v)));
+  function open(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("sin IndexedDB"));const r=indexedDB.open("tienda_celulares",1);r.onupgradeneeded=()=>{r.result.createObjectStore("docs");r.result.createObjectStore("assets")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+  function readAll(name){return new Promise((res,rej)=>{const out={},q=idb.transaction(name,"readonly").objectStore(name).openCursor();q.onsuccess=e=>{const c=e.target.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};q.onerror=()=>rej(q.error)})}
+  const store=n=>idb.transaction(n,"readwrite").objectStore(n);
+  function persist(path,data){if(!idb)return;try{const s=store("docs");data===null?s.delete(path):s.put(data,path)}catch(e){window.__STORE_ERR=true}}
+  function notify(path){subs.slice().forEach(s=>{if(s.doc?s.path===path:(path.startsWith(s.col+"/")&&path.indexOf("/",s.col.length+1)<0))s.fire()})}
+  function put(path,data,remote){if(data===null)delete mem[path];else mem[path]=data;if(!remote){persist(path,data);if(bc)bc.postMessage({path,data})}notify(path)}
+  if(bc)bc.onmessage=e=>{const m=e.data||{};if(m.path)put(m.path,m.data,true);else if(m.aid){blobs[m.aid]=m.blob;delete urls[m.aid]}else if(m.adel){delete blobs[m.adel];delete urls[m.adel]}};
+  const snap=col=>({docs:Object.keys(mem).filter(k=>k.startsWith(col+"/")&&k.indexOf("/",col.length+1)<0).map(k=>({id:k.slice(col.length+1),data:()=>clone(mem[k])}))});
+  function listen(sub,cb,eb){sub.fire=()=>{try{cb(sub.doc?{exists:sub.path in mem,id:sub.path.split("/").pop(),data:()=>clone(mem[sub.path])}:snap(sub.col))}catch(e){if(eb)eb(e);else console.error(e)}};subs.push(sub);Promise.resolve().then(sub.fire);return()=>{subs=subs.filter(x=>x!==sub)}}
+  const docRef=path=>({path,
+    set:async d=>{put(path,clone(d))},
+    update:async d=>{if(!(path in mem))throw new Error("no existe: "+path);put(path,{...mem[path],...clone(d)})},
+    delete:async()=>{put(path,null)},
+    get:async()=>({exists:path in mem,id:path.split("/").pop(),data:()=>clone(mem[path])}),
+    onSnapshot:(cb,eb)=>listen({doc:true,path},cb,eb)});
+  const db={collection:col=>({add:async d=>{const id=nid();put(col+"/"+id,clone(d));return{id}},doc:id=>docRef(col+"/"+id),onSnapshot:(cb,eb)=>listen({col},cb,eb)}),doc:docRef};
+  const user={id:async()=>"local",isOwner:async()=>true,canEdit:async()=>true,me:async()=>({name:""})};
+  const assets={
+    upload:async b=>{const id=nid();blobs[id]=b;if(idb)try{store("assets").put(b,id)}catch(e){window.__STORE_ERR=true}if(bc)bc.postMessage({aid:id,blob:b});return{id}},
+    delete:async id=>{delete blobs[id];delete urls[id];if(idb)try{store("assets").delete(id)}catch(e){}if(bc)bc.postMessage({adel:id})}};
+  const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return{status:"saved"}}};
+  function seed(){
+    if(mem["meta/seed"])return;
+    const items=[],map={};SEED.forEach(([a,b,c])=>{const ma=a.toUpperCase(),mo=b.trim().toUpperCase(),k=ma+"|"+mo;items.push({k,marca:ma,modelo:mo,minimo:c+50});map[k]=c});
+    put("catalogo/pantallas",{items});put("costos_pan/lista",{map});put("meta/seed",{v:1})}
+  const ready=(async()=>{
+    try{idb=await open();mem=await readAll("docs");blobs=await readAll("assets")}catch(e){idb=null;window.__STORE_ERR=true}
+    seed();
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})();
+  async function exportAll(){const as={};for(const id of Object.keys(blobs))as[id]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blobs[id])});return JSON.stringify({v:1,fecha:new Date().toISOString(),docs:mem,assets:as})}
+  async function importAll(txt){const o=JSON.parse(txt);if(!o||typeof o.docs!=="object")throw new Error("archivo no válido");
+    for(const [id,url] of Object.entries(o.assets||{})){const b=await (await fetch(url)).blob();blobs[id]=b;delete urls[id];if(idb)try{store("assets").put(b,id)}catch(e){}}
+    for(const [p,d] of Object.entries(o.docs))put(p,d)}
+  window.claude={use:async n=>{await ready;return({db,user,assets,downloads})[n]||null}};
+  window.ASSET=id=>{if(!id)return"";if(urls[id])return urls[id];const b=blobs[id];return b?(urls[id]=URL.createObjectURL(b)):""};
+  window.TIENDA_BK={exportAll,importAll};
+})();
+</script>
+<script>
+const NEG="Tienda de Celulares";
+const PERMS=[["ver_rec","Ver recepción de equipos"],["crear_rec","Recibir y entregar equipos"],["ver_rep","Ver cobros directos"],["crear_rep","Registrar cobros directos"],["ver_ven","Ver ventas"],["crear_ven","Registrar ventas"],["descuento","Aplicar descuentos en ventas"],["ver_prod","Ver productos"],["edit_prod","Crear productos"],["entregas","Entregas de promotor"],["recibos","Emitir recibos"],["anular","Anular ventas y reparaciones"],["clientes","Ver y registrar clientes"],["cotizar","Cotizar reparaciones"]];
+const DEF={vendedor:{ver_ven:1,crear_ven:1,ver_prod:1,recibos:1,cotizar:1},tecnico:{ver_rep:1,crear_rep:1,recibos:1,cotizar:1}};
+const MARCAS=["SAMSUNG","XIAOMI","TECNO","INFINIX","HUAWEI","APPLE","HONOR","ALCATEL","VIVO","REALME","ZTE"];
+const ROLES=[["vendedor","Vendedor"],["tecnico","Técnico"]];
+const TIPOS=["CAMBIO DE PANTALLA","CAMBIO DE PIN DE CARGA","CAMBIO DE MICROFONO","CAMBIO DE PARLANTE","PLACA","ISP","FRP","FLASHEO","CAMBIO DE GLASS","BOTON","CONFIGURACION","WHATSAPP","CREAR CUENTA"];
+const S={tecs:[],ptec:[],rec:[],cajas:[],ops:[],claves:{},wa:"",adminPw:null,cosPan:{},pan:[],cot:[],qr:null,cli:[],rep:[],ven:[],prod:[],ent:[],staff:[],cfg:{},cos:{},cosRep:{},cosVen:{}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const m=n=>(Math.round(n*100)/100).toLocaleString("es-BO",{minimumFractionDigits:0,maximumFractionDigits:2});
+const num=v=>Number(v)||0,U=s=>String(s||"").trim().toUpperCase(),today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let db=null,user=null,assets=null,UID=null,ADMIN=false,ROLE=null,cur="res",ME="",OP=null,CAN_EDIT=false,OPSL=false,CLV=false,CJL=false,CMODE=null,LPEND=null,EDOP=null;
+const can=k=>ADMIN||!!(OP&&OP.permisos&&OP.permisos[k]);
+const TABS=[["res","Resumen",()=>ADMIN],["caj","Cajas",()=>ADMIN],["rec","Recepción",()=>can("ver_rec")||can("crear_rec")],["rep","Cobros",()=>can("ver_rep")||can("crear_rep")],["ven","Ventas",()=>can("ver_ven")||can("crear_ven")],["prod","Productos",()=>can("ver_prod")||can("edit_prod")],["ent","Entregas",()=>can("entregas")],["pag","Pago técnicos",()=>ADMIN],["cli","Clientes",()=>can("clientes")],["rpt","Reportes",()=>ADMIN],["cot","Cotizar",()=>can("cotizar")],["usr","Usuarios",()=>ADMIN]];
+const live=$("live"),setLive=t=>live.lastChild.textContent=t;
+function flash(t){const o=live.lastChild.textContent;setLive(t);setTimeout(()=>setLive(o),3500)}
+const tot=r=>r.total!=null?num(r.total):num(r.efectivo)+num(r.qr);
+const payAmt=r=>{if(r.tipo==="ADELANTO"){const o=S.rec.find(x=>x.id===r.rid);if(!o||o.anulada||o.estado!=="ENTREGADO")return 0}return tot(r)};
+const pctTec=n=>{const c=S.tecs.find(x=>x.nombre===U(n));return c&&c.pct!=null?num(c.pct):50};
+const payDue=r=>payAmt(r)*pctTec(r.tecnico)/100;
+const cliAct=id=>[...S.rep,...S.ven].filter(r=>r.cid===id&&!r.anulada);
+const stock=id=>S.ent.filter(e=>e.pid===id).reduce((s,e)=>s+num(e.cantidad),0)-S.ven.filter(v=>v.pid===id&&!v.anulada).reduce((s,v)=>s+num(v.cantidad),0);
+const gRep=r=>{const c=S.cosRep[r.id]||r;return tot(r)-num(c.rtienda)-num(c.rtec)};
+const gVen=r=>{const c=S.cosVen[r.id]?num(S.cosVen[r.id].costo):num(r.cantidad||1)*num((S.cos[r.pid]||{}).costo);return tot(r)-c};
+function table(el,cols,rows,act){
+  if(!rows.length){el.innerHTML='<div class="msg">Sin registros todavía.</div>';return}
+  el.innerHTML="<table><thead><tr>"+cols.map(c=>`<th class="${c.n?"n":""}">${c.h}</th>`).join("")+(act?"<th></th>":"")+"</tr></thead><tbody>"+rows.map(r=>"<tr"+(r.anulada?' style="opacity:.5;text-decoration:line-through"':"")+">"+cols.map(c=>{const v=c.f(r);return `<td class="${c.n?"n":""}">${c.n?m(v):c.r?v:esc(v)}</td>`}).join("")+(act?`<td>${act(r)}</td>`:"")+"</tr>").join("")+"</tbody></table>";
+}
+function fillSel(sel,opts,ph){const v=sel.value;sel.innerHTML=`<option value="" disabled>${ph}</option>`+opts.map(o=>`<option value="${esc(o.id)}">${esc(o.t)}</option>`).join("");sel.value=opts.some(o=>o.id===v)?v:""}
+const newest=a=>[...a].sort((x,y)=>(y.fecha||"").localeCompare(x.fecha||""));
+function render(){
+  lockUI();cajaUI();$("logout").classList.toggle("hide",!OP);
+  const vis=TABS.filter(t=>t[2]());
+  if(!vis.some(t=>t[0]===cur)&&vis.length)cur=vis[0][0];
+  $("nav").innerHTML=vis.map(([k,l])=>`<button data-k="${k}" class="${k===cur?"a":""}">${l}</button>`).join("");
+  TABS.forEach(([k])=>$("v-"+k).classList.toggle("hide",k!==cur||!vis.some(t=>t[0]===k)));
+  const na=$("noacc");na.classList.toggle("hide",vis.length>0||!db);if(!vis.length)na.textContent="Tu usuario no tiene permisos asignados. Pide al administrador que te los asigne.";
+  document.querySelectorAll(".adm").forEach(e=>e.classList.toggle("hide",!ADMIN));document.querySelectorAll(".dsc").forEach(e=>e.classList.toggle("hide",!can("descuento")));
+  $("f-rep").classList.toggle("hide",!can("crear_rep"));$("f-rec").classList.toggle("hide",!can("crear_rec"));$("f-ven").classList.toggle("hide",!can("crear_ven"));$("f-prod").classList.toggle("hide",!can("edit_prod"));
+  document.querySelectorAll("input[name=foto]").forEach(i=>i.classList.toggle("hide",!assets));
+  const rc=r=>can("recibos")?`<button class="rc" data-c="${r.c}" data-id="${esc(r.id)}" title="Recibo">🧾</button>`:"";
+  const dl=(c,r)=>ADMIN?`<button class="x" data-c="${c}" data-id="${esc(r.id)}" title="Eliminar">✕</button>`:"";
+  const an=(c,r)=>r.anulada?`<span title="${esc(r.motivo||"")}" style="font-size:11px;color:var(--bad)">ANULADA</span>${ADMIN?` <button class="ab un" data-c="${c}" data-id="${esc(r.id)}" title="Reactivar">↩</button>`:""}`:(can("anular")?`<button class="ab an" data-c="${c}" data-id="${esc(r.id)}" title="Anular">🚫</button>`:"");
+  const R=newest(S.rep),V=newest(S.ven);
+  if(can("ver_rep"))table($("t-rep"),[{h:"Fecha",f:r=>r.fecha},{h:"Hora",f:r=>r.hora||""},{h:"Cliente",f:r=>r.cliente||""},{h:"Técnico",f:r=>r.tecnico},{h:"Reparación",f:r=>r.reparacion},{h:"Tipo",f:r=>r.tipo||"COBRO"},{h:"Equipo",f:r=>[r.marca,r.modelo].filter(Boolean).join(" ")},{h:"Foto",r:1,f:r=>r.foto?`<a href="${esc(ASSET(r.foto))}" target="_blank"><img class="thumb" src="${esc(ASSET(r.foto))}" alt="Foto"></a>`:""},{h:"Total",n:1,f:tot},{h:"Efectivo",n:1,f:r=>r.efectivo},{h:"QR",n:1,f:r=>r.qr},...(ADMIN?[{h:"Ganancia",n:1,f:gRep}]:[]),{h:"Registró",f:r=>r.por||"—"}],R,r=>(r.anulada?"":rc({c:"reparaciones",id:r.id}))+an("reparaciones",r)+dl("reparaciones",r));
+  else $("t-rep").innerHTML="";
+  if(can("ver_ven"))table($("t-ven"),[{h:"Fecha",f:r=>r.fecha},{h:"Hora",f:r=>r.hora||""},{h:"Vendedor",f:r=>r.vendedor},{h:"Cliente",f:r=>r.cliente||""},{h:"Producto",f:r=>r.producto},{h:"Cant.",n:1,f:r=>r.cantidad||1},{h:"Desc.",n:1,f:r=>r.descuento||0},{h:"Total",n:1,f:tot},{h:"Efectivo",n:1,f:r=>r.efectivo},{h:"QR",n:1,f:r=>r.qr},...(ADMIN?[{h:"Ganancia",n:1,f:gVen}]:[]),{h:"Registró",f:r=>r.por||"—"}],V,r=>(r.anulada?"":rc({c:"ventas",id:r.id}))+an("ventas",r)+dl("ventas",r));
+  else $("t-ven").innerHTML="";
+  if(can("ver_rec")||can("crear_rec")){
+    const fl=$("rec-f").value,pe=o=>Math.max(0,num(o.monto)-num((o.adelanto||{}).total)),L=newest(S.rec).filter(o=>fl==="todos"||(fl==="pend"?o.estado!=="ENTREGADO":o.estado==="ENTREGADO"));
+    table($("t-rec"),[{h:"Fecha",f:o=>o.fecha},{h:"Hora",f:o=>o.hora||""},{h:"Cliente",f:o=>o.cliente||"SIN NOMBRE"},{h:"CI",f:o=>o.ci||""},{h:"Técnico",f:o=>o.tecnico},{h:"Equipo",f:o=>[o.marca,o.modelo].filter(Boolean).join(" ")},{h:"Trabajo",f:o=>o.reparacion},{h:"Foto",r:1,f:o=>o.foto?`<a href="${esc(ASSET(o.foto))}" target="_blank"><img class="thumb" src="${esc(ASSET(o.foto))}" alt="Foto"></a>`:""},{h:"Monto",n:1,f:o=>o.monto},{h:"Adelanto",n:1,f:o=>(o.adelanto||{}).total},{h:"Saldo",n:1,f:o=>o.estado==="ENTREGADO"?0:pe(o)},{h:"Estado",r:1,f:o=>o.estado==="ENTREGADO"?'<b style="color:var(--ok)">ENTREGADO</b>':'<b style="color:#d97706">PENDIENTE</b>'},{h:"Registró",f:o=>o.por||"—"}],L,o=>(!o.anulada&&can("recibos")?`<button class="rc" data-c="recepciones" data-id="${esc(o.id)}" title="Recibo">🧾</button>`:"")+(!o.anulada&&o.estado!=="ENTREGADO"&&can("crear_rec")?`<button class="btn dv" data-id="${esc(o.id)}" style="padding:4px 8px;font-size:12px">Entregar</button> `:"")+an("recepciones",o)+dl("recepciones",o))}
+  else $("t-rec").innerHTML="";
+  if(can("ver_prod"))table($("t-prod"),[{h:"Producto",f:r=>r.nombre},{h:"Código",f:r=>r.codigo},{h:"Marca",f:r=>r.marca},{h:"Precio",n:1,f:r=>r.precio},{h:"Stock",n:1,f:r=>stock(r.id)},...(ADMIN?[{h:"Costo",n:1,f:r=>(S.cos[r.id]||{}).costo},{h:"Ganancia unit.",n:1,f:r=>num(r.precio)-num((S.cos[r.id]||{}).costo)}]:[])],[...S.prod].sort((a,b)=>a.nombre.localeCompare(b.nombre)),r=>dl("productos",r));
+  else $("t-prod").innerHTML="";
+  const pn=id=>(S.prod.find(p=>p.id===id)||{}).nombre||"?";
+  if(can("entregas"))table($("t-ent"),[{h:"Fecha",f:r=>r.fecha},{h:"Hora",f:r=>r.hora||""},{h:"Promotor",f:r=>r.promotor},{h:"Producto",f:r=>pn(r.pid)},{h:"Cantidad",n:1,f:r=>r.cantidad}],newest(S.ent),r=>dl("entregas",r));
+  else $("t-ent").innerHTML="";
+  fillSel($("f-ven").pid,S.prod.map(p=>({id:p.id,t:`${p.nombre} (stock ${stock(p.id)})`})),"Producto");
+  fillSel($("f-ent").pid,S.prod.map(p=>({id:p.id,t:p.nombre})),"Producto");
+  const por={},pp={};S.rep.forEach(r=>{const t=U(r.tecnico);if(t&&!r.anulada){por[t]=(por[t]||0)+tot(r);pp[t]=(pp[t]||0)+payAmt(r)}});
+  const tecs=Object.keys(por).sort();
+  $("tecs").innerHTML=tecs.map(t=>`<option value="${esc(t)}">`).join("");
+  const rh=[...new Set([...TIPOS,...S.rep.map(r=>U(r.reparacion)).filter(t=>t&&!/^[\d\s.,]+$/.test(t))])].sort().map(t=>`<option value="${esc(t)}">`).join("");if($("reps").dataset.h!==rh){$("reps").innerHTML=rh;$("reps").dataset.h=rh}
+  const wi=$("wa-in");if(S.wa&&!wi.value&&document.activeElement!==wi)wi.value=S.wa;
+  const qp=$("qprev");if(qp.dataset.s!==String(S.qr)){qp.dataset.s=String(S.qr);if(S.qr){qp.src=ASSET(S.qr);qp.classList.remove("hide")}else qp.classList.add("hide")}
+  ["f-rep","f-ven","f-rec","f-dlv"].forEach(i=>qrSync($(i)));
+  const bh=[...new Set([...MARCAS,...S.pan.map(p=>p.marca)])].sort().map(t=>`<option value="${esc(t)}">`).join("");if($("brands").dataset.h!==bh){$("brands").innerHTML=bh;$("brands").dataset.h=bh}
+  fillMods();
+  if(can("cotizar")){
+    table($("t-cot"),[{h:"Fecha",f:r=>r.fecha},{h:"Hora",f:r=>r.hora||""},{h:"Cliente",f:r=>r.cliente||"SIN NOMBRE"},{h:"Equipo",f:r=>r.marca+" "+r.modelo},{h:"Servicio",f:r=>r.servicio},{h:"Precio",n:1,f:r=>r.precio},...(ADMIN?[{h:"Ganancia",n:1,f:r=>r.pk&&S.cosPan[r.pk]!=null?num(r.precio)-num(S.cosPan[r.pk]):0}]:[])],newest(S.cot).slice(0,30),r=>`<button class="qt" data-id="${esc(r.id)}" title="Ver cotización">🧾</button>`+dl("cotizaciones",r));
+    if(ADMIN)table($("t-cat"),[{h:"Marca",f:r=>r.marca},{h:"Modelo",f:r=>r.modelo},{h:"Costo técnico",n:1,f:r=>S.cosPan[r.k]},{h:"Precio mínimo",n:1,f:r=>r.minimo}],[...S.pan].sort((a,b)=>a.marca.localeCompare(b.marca)||a.modelo.localeCompare(b.modelo)),r=>`<button class="qt cd" style="color:var(--bad)" data-k="${esc(r.k)}" title="Quitar">✕</button>`)}
+  const ch=S.cli.filter(c=>c.nombre).map(c=>`<option value="${esc(c.nombre)}" label="${esc(c.telefono||"")}">`).join("");if($("clis").dataset.h!==ch){$("clis").innerHTML=ch;$("clis").dataset.h=ch}
+  if(can("clientes"))table($("t-cli"),[{h:"Cliente",f:c=>c.nombre||"SIN NOMBRE"},{h:"Teléfono",f:c=>c.telefono||""},{h:"CI",f:c=>c.ci||""},{h:"Visitas",n:1,f:c=>cliAct(c.id).filter(r=>r.tipo!=="ADELANTO").length},...(ADMIN?[{h:"Total gastado",n:1,f:c=>cliAct(c.id).reduce((s,r)=>s+tot(r),0)}]:[]),{h:"Desde",f:c=>c.creado||""}],[...S.cli].sort((a,b)=>(b.creado||"").localeCompare(a.creado||"")),c=>ADMIN?dl("clientes",c):"");
+  renderRpt();
+  if(ADMIN){
+    const rowsT=tecs.map(t=>{const base=tecBase(t).reduce((x,r)=>x+payAmt(r),0),pc=pctTec(t),paid=S.ptec.filter(p=>p.tec===t&&!p.anulada).reduce((x,p)=>x+num(p.monto),0);return{t,total:por[t],espera:por[t]-pp[t],base,pc,due:base*pc/100,paid}});
+    table($("t-pag"),[{h:"Técnico",f:r=>r.t},{h:"%",n:1,f:r=>r.pc},{h:"Total cobrado",n:1,f:r=>r.total},{h:"En espera (sin entregar)",n:1,f:r=>r.espera},{h:"Base por pagar",n:1,f:r=>r.base},{h:"A pagar",n:1,f:r=>r.due},{h:"Ya pagado",n:1,f:r=>r.paid},{h:"Estado",r:1,f:r=>r.base>0?'<b style="color:#d97706">PENDIENTE</b>':r.paid>0?'<b style="color:var(--ok)">PAGADO</b>':"—"}],rowsT,r=>`<button class="btn tpay" data-t="${esc(r.t)}" style="padding:4px 8px;font-size:12px">Pagar / %</button>`);
+    table($("t-pagh"),[{h:"Fecha",f:p=>p.fecha},{h:"Hora",f:p=>p.hora||""},{h:"Técnico",f:p=>p.tec},{h:"Base",n:1,f:p=>p.base},{h:"%",n:1,f:p=>p.pct},{h:"Descuento",n:1,f:p=>p.descuento},{h:"Pagado",n:1,f:p=>p.monto},{h:"Nota",f:p=>p.nota||""},{h:"Registró",f:p=>p.por||"—"}],newest(S.ptec).slice(0,60),p=>an("pagos_tec",p))}
+  if(ADMIN){
+    const AR=S.rep.filter(r=>!r.anulada),AV=S.ven.filter(r=>!r.anulada),sum=(a,f)=>a.reduce((s,r)=>s+f(r),0),ef=sum(AR,r=>num(r.efectivo))+sum(AV,r=>num(r.efectivo)),qr=sum(AR,r=>num(r.qr))+sum(AV,r=>num(r.qr));
+    const g1=sum(AR,gRep),g2=sum(AV,gVen),pg=sum(AR,payDue),c=(l,v,p)=>`<div class="card"><small>${l}</small><strong class="${p?"pos":""}">${m(v)}</strong></div>`;
+    $("v-res").innerHTML='<div class="cards">'+c("Ingresos totales",ef+qr)+c("En efectivo",ef)+c("Por QR",qr)+c("Ganancia reparaciones",g1,1)+c("Ganancia ventas",g2,1)+c("A pagar técnicos",pg)+c("Ganancia neta (− técnicos)",g1+g2-pg,1)+(p=>c("Equipos pendientes",p.length)+c("Saldo por cobrar",p.reduce((a,o)=>a+Math.max(0,num(o.monto)-num((o.adelanto||{}).total)),0)))(S.rec.filter(o=>!o.anulada&&o.estado!=="ENTREGADO"))+"</div><p class='msg' style='padding-left:0'>"+S.rep.filter(r=>r.tipo!=="ADELANTO"&&!r.anulada).length+" reparaciones · "+S.ven.length+" ventas · "+S.prod.length+" productos</p>";
+    renderStaff();
+    const cr=c=>[...S.rep,...S.ven].filter(r=>r.uid===c.uid&&r.ts&&c.apertura&&r.ts>=c.apertura.ts&&(!c.cierre||r.ts<=c.cierre.ts)&&!r.anulada),cEf=c=>cr(c).reduce((a,r)=>a+num(r.efectivo),0),cQr=c=>cr(c).reduce((a,r)=>a+num(r.qr),0);
+    table($("t-caj"),[{h:"Fecha",f:c=>c.fecha},{h:"Usuario",f:c=>c.por},{h:"Apertura",n:1,f:c=>c.apertura.monto},{h:"Hora ap.",f:c=>c.apertura.hora},{h:"Cobrado efectivo",n:1,f:cEf},{h:"Cobrado QR",n:1,f:cQr},{h:"Esperado",n:1,f:c=>num(c.apertura.monto)+cEf(c)},{h:"Cierre (contado)",r:1,f:c=>c.cierre?m(c.cierre.monto):"—"},{h:"Hora cierre",f:c=>c.cierre?c.cierre.hora:"ABIERTA"},{h:"Diferencia",r:1,f:c=>{if(!c.cierre)return"";const d=num(c.cierre.monto)-(num(c.apertura.monto)+cEf(c));return`<b style="color:${d<0?"var(--bad)":d>0?"var(--ok)":"inherit"}">${d>0?"+":""}${m(d)} ${d>0?"(sobra)":d<0?"(falta)":"(cuadra)"}</b>`}}],[...S.cajas].filter(c=>c.apertura).sort((a,b)=>(b.apertura.ts||"").localeCompare(a.apertura.ts||"")),c=>dl("cajas",c));
+  }
+}
+function renderStaff(){
+  if(cur!=="usr")return;
+  table($("t-ops"),[{h:"Nombre",f:o=>o.nombre},{h:"Usuario",f:o=>o.usuario},{h:"Tipo",f:o=>o.admin?"Administrador":"Personal"},{h:"Permisos",f:o=>o.admin?"Todos":PERMS.filter(([k])=>o.permisos&&o.permisos[k]).length+" de "+PERMS.length},{h:"Contraseña",f:o=>S.claves[o.id]&&S.claves[o.id].hash?"🔒 Sí":"Pendiente"}],[...S.ops].sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||"")),o=>`<button class="ope" data-id="${esc(o.id)}" title="Editar">✏️</button><button class="pwb" data-id="${esc(o.id)}" title="Contraseña">🔑</button><button class="x" data-c="operadores" data-id="${esc(o.id)}" title="Eliminar">✕</button>`);
+}
+const opPerms=$("op-p");opPerms.innerHTML=PERMS.map(([k,l])=>`<label style="display:flex;gap:6px;align-items:center;padding:3px 0"><input type="checkbox" data-k="${k}" style="width:auto"> ${l}</label>`).join("");
+function openOp(op){EDOP=op||null;$("op-t").textContent=op?"Editar usuario":"Nuevo usuario";$("op-n").value=op?op.nombre:"";$("op-u").value=op?op.usuario:"";$("op-a").checked=!!(op&&op.admin);opPerms.querySelectorAll("input").forEach(c=>c.checked=!!(op&&op.permisos&&op.permisos[c.dataset.k]));opPerms.classList.toggle("hide",$("op-a").checked);$("opmodal").classList.remove("hide")}
+$("op-a").onchange=()=>opPerms.classList.toggle("hide",$("op-a").checked);
+$("op-new").onclick=()=>openOp(null);
+$("op-cn").onclick=()=>$("opmodal").classList.add("hide");
+$("op-ok").onclick=async()=>{
+  const nombre=$("op-n").value.trim(),usuario=$("op-u").value.trim().toLowerCase(),admin=$("op-a").checked;
+  if(!nombre||!usuario)return flash("Escribe nombre y usuario");
+  if(S.ops.some(o=>o.usuario===usuario&&(!EDOP||o.id!==EDOP.id)))return flash("Ese usuario ya existe");
+  if(EDOP&&OP&&EDOP.id===OP.id&&!admin)return flash("No puedes quitarte el rol de administrador a ti mismo");
+  const permisos={};opPerms.querySelectorAll("input").forEach(c=>{if(c.checked)permisos[c.dataset.k]=1});
+  try{const d={nombre,usuario,admin,permisos,activo:true};if(EDOP)await db.doc("operadores/"+EDOP.id).update(d);else await db.collection("operadores").add({...d,creado:today()});$("opmodal").classList.add("hide")}catch(e){flash("No se pudo guardar")}};
+document.body.addEventListener("click",e=>{const b=e.target.closest(".ope");if(b)openOp(S.ops.find(o=>o.id===b.dataset.id))});
+const mk=d=>d.marca==="OTRO"?(U(d.marca_otro)||"OTRO"):(d.marca||"");
+const mixOk=d=>num(d.total)>0&&Math.abs(num(d.efectivo)+num(d.qr)-num(d.total))<=0.005;
+function onTotal(f){f.efectivo.disabled=f.qr.disabled=!(num(f.total.value)>0);f.efectivo.value=f.qr.value=""}
+document.addEventListener("input",e=>{const t=e.target,f=t.form;if(!f||!f.total)return;
+  if(t.name==="total")return onTotal(f);
+  if(t.name==="efectivo"||t.name==="qr"){const o=t.name==="efectivo"?f.qr:f.efectivo,T=num(f.total.value);let v=num(t.value);if(v>T){v=T;t.value=T}o.value=Math.round((T-v)*100)/100}});
+document.addEventListener("change",e=>{if(e.target.name==="marca"&&e.target.form.marca_otro){const o=e.target.form.marca_otro,x=e.target.value==="OTRO";o.classList.toggle("hide",!x);o.required=x}});
+document.addEventListener("reset",e=>setTimeout(()=>{const f=e.target;f.querySelectorAll("[name=marca_otro]").forEach(o=>{o.classList.add("hide");o.required=false});if(f.total)f.efectivo.disabled=f.qr.disabled=true;if(f.fecha)f.fecha.value=today();if(f.vendedor&&!f.vendedor.value)f.vendedor.value=ME}));
+const vcalc=f=>{const sb=num(f.cantidad.value)*num(f.precio.value),d=Math.min(num(f.descuento.value),sb);if(num(f.descuento.value)>sb)f.descuento.value=sb||"";f.total.value=Math.round((sb-d)*100)/100||"";onTotal(f)};
+$("f-ven").addEventListener("change",e=>{const f=e.target.form;if(e.target.name==="pid"){const p=S.prod.find(x=>x.id===e.target.value);if(p)f.precio.value=p.precio}if(["pid","cantidad","precio","descuento"].includes(e.target.name))vcalc(f)});
+$("f-ven").addEventListener("input",e=>{if(["cantidad","precio","descuento"].includes(e.target.name))vcalc(e.target.form)});
+async function shrink(file){const im=await createImageBitmap(file),k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.8))}
+document.addEventListener("change",e=>{const f=e.target.form;if(!f||!f.telefono)return;
+  if(e.target.name==="cliente"){const c=S.cli.find(x=>U(x.nombre)===U(e.target.value));if(c){if(!f.telefono.value)f.telefono.value=c.telefono||"";if(f.ci&&!f.ci.value)f.ci.value=c.ci||""}}
+  if(e.target.name==="ci"&&f.cliente){const c=S.cli.find(x=>x.ci&&normCI(x.ci)===normCI(e.target.value));if(c){if(!f.cliente.value)f.cliente.value=c.nombre||"";if(!f.telefono.value)f.telefono.value=c.telefono||""}}});
+const qrSync=f=>{const b=f.querySelector(".qrb");if(b)b.classList.toggle("hide",!(S.qr&&num(f.qr.value)>0))};
+document.addEventListener("input",e=>{if(e.target.form&&e.target.form.qr)qrSync(e.target.form)});
+document.addEventListener("reset",e=>setTimeout(()=>{if(e.target.qr)qrSync(e.target)}));
+async function qrCard(amount,concept){
+  const img=new Image();img.src=ASSET(S.qr);await img.decode();
+  const W=640,pad=30,qs=W-pad*2,qh=Math.round(qs*img.height/img.width),H=pad+80+qh+110,c=$("qrc");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#111";x.textAlign="center";
+  x.font="bold 30px Arial";x.fillText(NEG,W/2,pad+30);x.font="20px Arial";x.fillText("Escanea para pagar por QR",W/2,pad+62);
+  x.drawImage(img,pad,pad+80,qs,qh);
+  x.font="bold 44px Arial";x.fillText("Bs "+m(amount),W/2,pad+80+qh+55);
+  x.font="18px Arial";x.fillStyle="#555";x.fillText(concept.slice(0,60),W/2,pad+80+qh+90);
+}
+document.body.addEventListener("click",e=>{
+  const b=e.target.closest(".qrb");if(!b)return;const f=b.form,amt=num(f.qr.value);
+  const concept=f.id==="f-rec"?"Adelanto de reparación"+(f.cliente.value?" · "+f.cliente.value:""):f.id==="f-dlv"?"Entrega de equipo"+(DLV?" · "+(DLV.cliente||""):""):f.id==="f-rep"?"Reparación"+(f.cliente.value?" · "+f.cliente.value:""):"Venta"+(f.pid.value?" · "+f.pid.selectedOptions[0].textContent.replace(/ \(stock.*/,""):"");
+  qrCard(amt,concept).then(()=>$("qmodal").classList.remove("hide")).catch(()=>flash("No se pudo cargar el QR"))});
+$("qx").onclick=()=>$("qmodal").classList.add("hide");
+$("qdl").onclick=()=>$("qrc").toBlob(async b=>{try{const dw=await claude.use("downloads");if(!dw||!b)throw 0;await dw.save({filename:"cobro-qr.png",data:b})}catch(x){flash("No se pudo descargar; haz una captura de pantalla")}},"image/png");
+$("qfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!assets)return flash("No se puede subir la imagen");if(f.size>8e6)return flash("La imagen pesa más de 8 MB");
+  try{const old=S.qr,r=await assets.upload(f);await db.doc("config/qr").set({id:r.id});if(old)assets.delete(old).catch(()=>{})}catch(x){flash("No se pudo subir el QR")}e.target.value=""};
+function fillMods(){const f=$("f-cot"),mk=U(f.marca.value),L=S.pan.filter(p=>!mk||p.marca===mk).sort((a,b)=>a.modelo.localeCompare(b.modelo)),h=L.map(p=>`<option value="${esc(p.modelo)}" label="${esc((mk?"":p.marca+" · ")+"Bs "+m(p.minimo))}">`).join("");if($("mods").dataset.h!==h){$("mods").innerHTML=h;$("mods").dataset.h=h}}
+$("f-cot").addEventListener("input",e=>{const f=e.currentTarget;if(e.target.name==="marca")fillMods();if(e.target.name==="marca"||e.target.name==="modelo"){const p=S.pan.find(x=>x.marca===U(f.marca.value)&&x.modelo===U(f.modelo.value));if(p&&/PANTALLA/.test(U(f.servicio.value)))f.precio.value=p.minimo}});
+function showQuote(r){
+  const L=["COTIZACIÓN N° C-"+r.id.slice(0,6).toUpperCase(),"Fecha: "+r.fecha+(r.hora?" "+r.hora:""),"Cliente: "+(r.cliente||"SIN NOMBRE"),"Equipo: "+r.marca+" "+r.modelo,"Servicio: "+r.servicio];
+  if(r.nota)L.push("Nota: "+r.nota);
+  L.push("------------------------","PRECIO: Bs "+m(num(r.precio)),"","Cotización, no es comprobante de pago.");
+  $("rcb").innerHTML="<h2>"+esc(NEG)+"</h2>"+esc(L.join("\n"));$("rcb").dataset.t=NEG+"\n"+L.join("\n");clientWa(r,NEG+"\n"+L.join("\n"));$("modal").classList.remove("hide");document.body.classList.add("rcp")}
+let OUT=false,PWT=null;
+const WHO=()=>{const d=new Date();return{por:ME||"Usuario",uid:OP?OP.id:"",hora:d.toTimeString().slice(0,5),ts:d.toISOString()}};
+function setOP(o){OP=o||null;ADMIN=!!(OP&&OP.admin);ME=OP?OP.nombre:"";const v=$("f-ven").vendedor;if(v)v.value=ME}
+function lockUI(){
+  if(!OP&&OPSL&&CLV){try{const t=(sessionStorage.getItem("tu")||"").split("|"),o=S.ops.find(x=>x.id===t[0]&&x.activo!==false);if(o&&S.claves[o.id]&&S.claves[o.id].hash===t[1]&&!(o.admin&&!CAN_EDIT))setOP(o)}catch(e){}}
+  const show=!!db&&!OP;$("lock").classList.toggle("hide",!show);if(!show)return;
+  const ready=OPSL&&CLV,setup=ready&&!S.ops.length,mode=setup?"setup":LPEND?"set":"login",blocked=!ready||(setup&&!CAN_EDIT);
+  $("lock-msg").textContent=!ready?"Cargando…":setup?(CAN_EDIT?"Primera vez: crea el usuario administrador":"El sistema aún no está configurado. El dueño debe abrir la aplicación para crear el administrador."):LPEND?"Hola "+LPEND.nombre+": crea tu contraseña":"Ingresa con tu usuario y contraseña";
+  $("lock-n").classList.toggle("hide",mode!=="setup"||blocked);$("lock-u").classList.toggle("hide",mode==="set"||!ready);
+  $("lock-pw").classList.toggle("hide",blocked);$("lock-pw2").classList.toggle("hide",mode==="login"||blocked);
+  $("lock-go").classList.toggle("hide",blocked);$("lock-go").textContent=mode==="login"?"Entrar":"Crear contraseña"}
+async function hp(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]),b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:100000,hash:"SHA-256"},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const newSalt=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
+function enter(op,hash){setOP(op);LPEND=null;try{sessionStorage.setItem("tu",op.id+"|"+hash)}catch(e){}["lock-n","lock-u","lock-pw","lock-pw2"].forEach(i=>$(i).value="");$("lock-err").textContent="";lockUI();render()}
+$("lock-go").onclick=async()=>{
+  const err=$("lock-err");err.textContent="";
+  const uname=$("lock-u").value.trim().toLowerCase(),p1=$("lock-pw").value,p2=$("lock-pw2").value,setup=!S.ops.length;
+  const chk=()=>{if(p1.length<4){err.textContent="Mínimo 4 caracteres";return false}if(p1!==p2){err.textContent="Las contraseñas no coinciden";return false}return true};
+  if(setup){const nombre=$("lock-n").value.trim();if(!nombre||!uname){err.textContent="Escribe nombre y usuario";return}if(!chk())return;
+    const salt=newSalt(),hash=await hp(p1,salt);
+    try{const o={nombre,usuario:uname,admin:true,permisos:{},activo:true,creado:today()},ref=await db.collection("operadores").add(o);await db.doc("claves/"+ref.id).set({salt,hash});const op={id:ref.id,...o};S.ops=[op];S.claves[ref.id]={salt,hash};enter(op,hash)}catch(e){err.textContent="No se pudo crear el usuario"}return}
+  if(LPEND){if(!chk())return;const salt=newSalt(),hash=await hp(p1,salt);try{await db.doc("claves/"+LPEND.id).set({salt,hash});S.claves[LPEND.id]={salt,hash};enter(LPEND,hash)}catch(e){err.textContent="No se pudo guardar la contraseña"}return}
+  const op=S.ops.find(o=>(o.usuario||"").toLowerCase()===uname);
+  if(!op||op.activo===false){err.textContent="Usuario o contraseña incorrectos";return}
+  if(op.admin&&!CAN_EDIT){err.textContent="Sin permiso";return}
+  const c=S.claves[op.id];
+  if(!c||!c.hash){LPEND=op;$("lock-pw").value="";lockUI();return}
+  if(await hp(p1,c.salt)!==c.hash){err.textContent="Usuario o contraseña incorrectos";return}
+  enter(op,c.hash)};
+[$("lock-u"),$("lock-pw"),$("lock-pw2")].forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")$("lock-go").click()}));
+function waNum(){let n=String(S.wa||"").replace(/\D/g,"");if(n.length===8&&/^[67]/.test(n))n="591"+n;return n}
+function waUrl(t){const n=waNum();if(!n)return"";while(encodeURIComponent(t).length>1900)t=t.slice(0,-100);return"https://wa.me/"+n+"?text="+encodeURIComponent(t)}
+function repText(R,V,A,rango,who){
+  const sum=(a,g)=>a.reduce((s,r)=>s+g(r),0),ef=sum(R,r=>num(r.efectivo))+sum(V,r=>num(r.efectivo)),qr=sum(R,r=>num(r.qr))+sum(V,r=>num(r.qr));
+  const L=["REPORTE - "+NEG,rango];if(who)L.push("Usuario: "+who);
+  L.push("Ingresos: Bs "+m(ef+qr)+" (Efectivo "+m(ef)+" / QR "+m(qr)+")","Reparaciones: "+R.filter(r=>r.tipo!=="ADELANTO").length+" / Ventas: "+V.length,"Pago técnicos: Bs "+m(sum(R,payDue)));
+  L.push("Registrado por:");grp([...R,...V],r=>r.por||"SIN DATO").forEach(x=>L.push("* "+x.k+": Bs "+m(x.t)+" (Efec. "+m(x.e)+" / QR "+m(x.q2)+")"));
+  grp(R,r=>U(r.tecnico)).forEach(x=>L.push("- "+x.k+": "+x.n+" rep. Bs "+m(x.t)));
+  if(ADMIN){const g1=sum(R,gRep),g2=sum(V,gVen);L.push("Ganancia reparaciones: Bs "+m(g1),"Ganancia ventas: Bs "+m(g2),"Ganancia neta: Bs "+m(g1+g2-sum(R,payDue)))}
+  L.push("ANULADOS: "+A.length+(A.length?" (Bs "+m(sum(A,tot))+")":""));
+  A.slice(0,10).forEach(r=>L.push("- "+(r.reparacion||r.producto||"")+" "+[r.marca,r.modelo].filter(Boolean).join(" ")+" Bs "+m(tot(r))+" - "+(r.motivo||"")));
+  return L.join("\n")}
+function cierreText(){const f=today();return repText(S.rep.filter(r=>r.fecha===f&&!r.anulada),S.ven.filter(r=>r.fecha===f&&!r.anulada),[...S.rep,...S.ven].filter(r=>r.fecha===f&&r.anulada),"Cierre del "+f,ME||"Usuario")}
+const myCaja=()=>OP?S.cajas.find(c=>c.uid===OP.id&&c.estado==="abierta"):null;
+function cajaUI(){const need=!!OP&&!ADMIN&&CJL&&!myCaja(),mode=CMODE==="cierre"?"cierre":need?"apertura":null;$("cmodal").classList.toggle("hide",!mode);if(!mode)return;
+  $("c-t").textContent=mode==="cierre"?"Cierre de caja":"Apertura de caja";$("c-d").textContent=mode==="cierre"?"Cuenta el efectivo que hay en caja y escribe el monto.":"Escribe con cuánto efectivo abres la caja.";$("c-cn").classList.toggle("hide",mode!=="cierre");$("c-ok").textContent=mode==="cierre"?"Cerrar caja":"Abrir caja"}
+function cajaText(c){const mine=[...S.rep,...S.ven].filter(r=>r.uid===c.uid&&r.ts&&r.ts>=c.apertura.ts&&(!c.cierre||r.ts<=c.cierre.ts));
+  return["CIERRE DE CAJA - "+NEG,"Usuario: "+c.por,"Fecha: "+c.fecha,"Apertura: Bs "+m(c.apertura.monto)+" ("+c.apertura.hora+")","Cierre (contado): Bs "+m(c.cierre.monto)+" ("+c.cierre.hora+")","Movimientos registrados: "+mine.filter(r=>!r.anulada).length,"Anulados: "+mine.filter(r=>r.anulada).length].join("\n")}
+function showClose(t){const wa=waUrl(t),a=$("owa");$("orep").textContent=t;a.classList.toggle("hide",!wa);if(wa)a.href=wa;$("onum").textContent=wa?"WhatsApp se abre con el mensaje listo; debes tocar Enviar.":"Falta el número de WhatsApp del administrador (pestaña Usuarios).";$("omodal").classList.remove("hide")}
+$("c-ok").onclick=async()=>{const v=$("c-m").value;if(v===""||num(v)<0)return flash("Escribe el monto de efectivo");const monto=num(v),w=WHO(),btn=$("c-ok");btn.disabled=true;
+  try{if(CMODE==="cierre"){const c=myCaja();if(!c){CMODE=null;cajaUI();return}const cierre={monto,hora:w.hora,ts:w.ts};await db.doc("cajas/"+c.id).update({estado:"cerrada",cierre});CMODE=null;$("c-m").value="";cajaUI();showClose(cajaText({...c,estado:"cerrada",cierre}))}
+  else{await db.collection("cajas").add({uid:OP.id,por:ME,fecha:today(),estado:"abierta",apertura:{monto,hora:w.hora,ts:w.ts},cierre:null});$("c-m").value=""}}
+  catch(e){flash("No se pudo guardar la caja")}finally{btn.disabled=false}};
+$("c-cn").onclick=()=>{CMODE=null;cajaUI()};
+$("logout").onclick=()=>{if(!ADMIN&&myCaja()){CMODE="cierre";$("c-m").value="";cajaUI();return}showClose(ADMIN?cierreText():"CIERRE DE SESION - "+NEG+"\nUsuario: "+(ME||"Usuario")+"\nFecha: "+today())};
+$("ocan").onclick=()=>$("omodal").classList.add("hide");
+$("ocopy").onclick=async()=>{try{await navigator.clipboard.writeText($("orep").textContent);flash("Reporte copiado")}catch(e){flash("No se pudo copiar")}};
+$("ook").onclick=()=>{$("omodal").classList.add("hide");try{sessionStorage.removeItem("tu")}catch(e){}LPEND=null;CMODE=null;setOP(null);lockUI();render()};
+$("wa-sv").onclick=async()=>{const n=$("wa-in").value.replace(/\D/g,"");if(n.length<8)return flash("Número no válido");try{await db.doc("config/whatsapp").set({numero:n});flash("Número guardado")}catch(e){flash("No se pudo guardar")}};
+const openPw=(who,t)=>{PWT=who;$("pt").textContent=t;$("pin").value="";$("pmodal").classList.remove("hide")};
+document.body.addEventListener("click",e=>{const b=e.target.closest(".pwb");if(b)openPw(b.dataset.id,"Contraseña del usuario")});
+$("pok").onclick=async()=>{const pw=$("pin").value;if(pw.length<4)return flash("Mínimo 4 caracteres");const salt=newSalt(),hash=await hp(pw,salt);try{await db.doc("claves/"+PWT).set({salt,hash});$("pmodal").classList.add("hide");flash("Contraseña guardada")}catch(e){flash("No se pudo guardar")}};
+$("prm").onclick=async()=>{try{await db.doc("claves/"+PWT).delete();$("pmodal").classList.add("hide");flash("Contraseña restablecida: la creará al entrar")}catch(e){flash("No se pudo restablecer")}};
+$("pcan").onclick=()=>$("pmodal").classList.add("hide");
+let TEC=null;
+const tecId=t=>t.replace(/[^A-Z0-9]+/g,"_")||"X";
+const tecBase=t=>S.rep.filter(r=>U(r.tecnico)===t&&!r.anulada&&!r.pagoTec&&payAmt(r)>0);
+function tecCalc(){const b=tecBase(TEC).reduce((x,r)=>x+payAmt(r),0),p=num($("t-pct").value),d=num($("t-desc").value);$("t-net").textContent="Base Bs "+m(b)+" × "+m(p)+"% − descuento Bs "+m(d)+" = A pagar Bs "+m(Math.max(0,b*p/100-d))}
+function openTec(t){TEC=t;$("t-t").textContent="Técnico: "+t;$("t-pct").value=pctTec(t);$("t-desc").value="";$("t-nota").value="";tecCalc();$("tmodal").classList.remove("hide")}
+$("t-pct").addEventListener("input",tecCalc);$("t-desc").addEventListener("input",tecCalc);
+$("t-cn").onclick=()=>$("tmodal").classList.add("hide");
+$("t-sv").onclick=async()=>{const p=num($("t-pct").value);if(p<0||p>100)return flash("Porcentaje no válido");try{await db.doc("tecnicos/"+tecId(TEC)).set({nombre:TEC,pct:p});$("tmodal").classList.add("hide");flash("Porcentaje guardado")}catch(e){flash("No se pudo guardar")}};
+$("t-pay").onclick=async()=>{const docs=tecBase(TEC),b=docs.reduce((x,r)=>x+payAmt(r),0),p=num($("t-pct").value),d=num($("t-desc").value);
+  if(!docs.length)return flash("No hay nada pendiente de pago");if(p<0||p>100)return flash("Porcentaje no válido");
+  const net=Math.max(0,Math.round((b*p/100-d)*100)/100),btn=$("t-pay");btn.disabled=true;
+  try{await db.doc("tecnicos/"+tecId(TEC)).set({nombre:TEC,pct:p});const ref=await db.collection("pagos_tec").add({...WHO(),tec:TEC,base:b,pct:p,descuento:d,monto:net,nota:$("t-nota").value.trim(),n:docs.length,fecha:today()});for(const r of docs)await db.doc("reparaciones/"+r.id).update({pagoTec:ref.id});$("tmodal").classList.add("hide");flash("Pago registrado")}
+  catch(e){flash("No se pudo registrar el pago")}finally{btn.disabled=false}};
+document.body.addEventListener("click",e=>{const b=e.target.closest(".tpay");if(b)openTec(b.dataset.t)});
+let DLV=null;
+function recText(o){
+  const a=o.adelanto||{total:0,efectivo:0,qr:0},sd=o.saldo||null,pend=Math.max(0,num(o.monto)-num(a.total)-(sd?num(sd.total):0)),ent=o.estado==="ENTREGADO";
+  const L=[(ent?"RECIBO DE ENTREGA":"RECIBO DE RECEPCION")+" N° E-"+o.id.slice(0,6).toUpperCase(),"Fecha: "+o.fecha+(o.hora?" "+o.hora:""),"Cliente: "+(o.cliente||"SIN NOMBRE")];
+  if(o.telefono)L.push("Tel: "+o.telefono);if(o.ci)L.push("CI: "+o.ci);
+  L.push("Equipo: "+[o.marca,o.modelo].filter(Boolean).join(" "),"Trabajo: "+o.reparacion);
+  if(o.obs)L.push("Estado al ingreso: "+o.obs);
+  L.push("Técnico: "+(o.tecnico||"—"),"------------------------","Monto del trabajo: Bs "+m(num(o.monto)));
+  if(num(a.total)>0)L.push("Adelanto: Bs "+m(num(a.total))+" (Efectivo "+m(num(a.efectivo))+" / QR "+m(num(a.qr))+")");
+  if(sd&&num(sd.total)>0)L.push("Pago al entregar: Bs "+m(num(sd.total))+" (Efectivo "+m(num(sd.efectivo))+" / QR "+m(num(sd.qr))+")");
+  L.push("SALDO PENDIENTE: Bs "+m(pend),"ESTADO: "+(ent?"ENTREGADO":"PENDIENTE"));
+  if(ent)L.push("Entregado: "+(o.entregaFecha||"")+" "+(o.entregaHora||""));
+  L.push("","Recibió: "+(o.por||""));
+  if(!ent)L.push("","Presente este recibo para retirar su equipo.");
+  return L}
+function showRec(o){const L=recText(o),t=NEG+"\n"+L.join("\n");$("rcb").innerHTML="<h2>"+esc(NEG)+"</h2>"+esc(L.join("\n"));$("rcb").dataset.t=t;clientWa(o,t);$("modal").classList.remove("hide");document.body.classList.add("rcp")}
+function dlvCalc(){const f=$("f-dlv"),adel=num((DLV.adelanto||{}).total),v=Math.max(0,Math.round((num(f.monto.value)-adel)*100)/100);f.total.value=v;onTotal(f)}
+function openDlv(o){DLV=o;const f=$("f-dlv");f.reset();f.monto.value=o.monto;$("dlv-i").textContent=(o.cliente||"SIN NOMBRE")+" · "+[o.marca,o.modelo].filter(Boolean).join(" ")+" · "+o.reparacion+" · adelanto Bs "+m(num((o.adelanto||{}).total));setTimeout(dlvCalc,0);$("emodal").classList.remove("hide")}
+$("f-dlv").addEventListener("input",e=>{if(e.target.name==="monto"&&DLV)dlvCalc()});
+$("dlv-cn").onclick=()=>{$("emodal").classList.add("hide");DLV=null};
+$("rec-f").addEventListener("change",render);
+document.body.addEventListener("click",e=>{const b=e.target.closest(".dv");if(b){const o=S.rec.find(x=>x.id===b.dataset.id);if(o)openDlv(o)}});
+const MARGEN=50;
+const saveCat=async(items,map)=>{await db.doc("catalogo/pantallas").set({items});await db.doc("costos_pan/lista").set({map})};
+document.body.addEventListener("click",async e=>{const b=e.target.closest(".qt");if(!b)return;
+  if(b.classList.contains("cd")){const k=b.dataset.k,map={...S.cosPan};delete map[k];try{await saveCat(S.pan.filter(x=>x.k!==k),map)}catch(x){flash("No se pudo quitar")}return}
+  const r=S.cot.find(x=>x.id===b.dataset.id);if(r)showQuote(r)});
+$("nav").onclick=e=>{if(e.target.dataset.k){cur=e.target.dataset.k;render()}};
+const normTel=n=>{n=String(n||"").replace(/\D/g,"");if(n.length===8&&/^[67]/.test(n))n="591"+n;return n};
+function clientWa(r,txt){const tel=normTel(r.telefono||(S.cli.find(x=>x.id===r.cid)||{}).telefono),a=$("rwc");a.classList.toggle("hide",!tel);$("rwn").textContent=tel?"Se abre WhatsApp con el mensaje listo; debes tocar Enviar.":"Este registro no tiene teléfono del cliente.";if(tel){let t=txt;while(encodeURIComponent(t).length>1900)t=t.slice(0,-100);a.href="https://wa.me/"+tel+"?text="+encodeURIComponent(t)}}
+function receipt(c,id){
+  if(c==="recepciones"){const o=S.rec.find(x=>x.id===id);if(o)showRec(o);return}
+  const r=(c==="ventas"?S.ven:S.rep).find(x=>x.id===id);if(!r)return;
+  const L=[NEG,"RECIBO N° "+(c==="ventas"?"V-":"R-")+id.slice(0,6).toUpperCase(),"Fecha: "+r.fecha+(r.hora?" "+r.hora:""),"Cliente: "+(r.cliente||"SIN NOMBRE")];
+  if(r.ci)L.push("CI: "+r.ci);if(c==="ventas")L.push("Producto: "+r.producto,"Cantidad: "+(r.cantidad||1),...(num(r.descuento)>0?["Subtotal: Bs "+m(tot(r)+num(r.descuento)),"Descuento: -Bs "+m(num(r.descuento))]:[]));else{L.push("Servicio: "+r.reparacion,"Equipo: "+[r.marca,r.modelo].filter(Boolean).join(" "));if(r.obs)L.push("Estado al ingreso: "+r.obs)}
+  L.push("------------------------","TOTAL: Bs "+m(tot(r)),"Efectivo: Bs "+m(num(r.efectivo)),"QR: Bs "+m(num(r.qr)),"","Registró: "+(r.por||r.vendedor||r.tecnico||""),"","¡Gracias por su preferencia!");
+  const txt=L.join("\n");$("rcb").innerHTML="<h2>"+esc(NEG)+"</h2>"+esc(L.slice(1).join("\n"));$("rcb").dataset.t=txt;clientWa(r,txt);$("modal").classList.remove("hide");document.body.classList.add("rcp");
+}
+$("rclose").onclick=()=>{$("modal").classList.add("hide");document.body.classList.remove("rcp")};
+let AN=null;
+$("aok").onclick=async()=>{const mot=$("amot").value.trim();if(!mot)return $("amot").focus();try{const up={anulada:true,motivo:mot,anuladaPor:ME||UID,anuladaEn:today()};await db.doc(AN.c+"/"+AN.id).update(up);if(AN.c==="recepciones")for(const p of S.rep.filter(x=>x.rid===AN.id&&!x.anulada))await db.doc("reparaciones/"+p.id).update({...up,motivo:"Recepción anulada: "+mot});if(AN.c==="pagos_tec")for(const p of S.rep.filter(x=>x.pagoTec===AN.id))await db.doc("reparaciones/"+p.id).update({pagoTec:""});$("amodal").classList.add("hide")}catch(x){flash("No se pudo anular")}};
+$("acan").onclick=()=>$("amodal").classList.add("hide");
+function ticketCanvas(txt){
+  const W=576,pad=22,fs=20,lh=27,c=document.createElement("canvas"),g=c.getContext("2d"),F="bold "+fs+"px 'Courier New',monospace";
+  g.font=F;const maxW=W-pad*2,lines=[];
+  txt.split("\n").forEach(l=>{if(!l){lines.push("");return}let cur="";l.split(" ").forEach(w=>{const t=cur?cur+" "+w:w;if(g.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});lines.push(cur)});
+  c.width=W;c.height=pad*2+lh*(lines.length+1);
+  g.fillStyle="#fff";g.fillRect(0,0,W,c.height);g.fillStyle="#000";g.font=F;
+  lines.forEach((l,i)=>{if(i===0){g.textAlign="center";g.font="bold 26px Arial";g.fillText(l,W/2,pad+lh*(i+1));g.font=F;g.textAlign="left"}else g.fillText(l,pad,pad+lh*(i+1))});
+  return c}
+$("rdl").onclick=()=>{const c=ticketCanvas($("rcb").dataset.t||"");c.toBlob(async b=>{try{const dw=await claude.use("downloads");if(!dw||!b)throw 0;await dw.save({filename:"recibo-"+today()+".png",data:b})}catch(e){flash("No se pudo descargar; usa Imprimir")}},"image/png")};
+$("rcopy").onclick=async()=>{try{await navigator.clipboard.writeText($("rcb").dataset.t);flash("Recibo copiado")}catch(e){flash("No se pudo copiar")}};
+document.body.addEventListener("click",async e=>{
+  const rc=e.target.closest(".rc");if(rc)return receipt(rc.dataset.c,rc.dataset.id);
+  const ab=e.target.closest(".ab");if(ab){if(ab.classList.contains("un")){if(ab.dataset.c==="pagos_tec"){flash("Un pago anulado no se reactiva; registra uno nuevo");return}try{await db.doc(ab.dataset.c+"/"+ab.dataset.id).update({anulada:false,motivo:""})}catch(x){flash("No se pudo reactivar")}return}AN={c:ab.dataset.c,id:ab.dataset.id};$("amot").value="";$("amodal").classList.remove("hide");$("amot").focus();return}
+  const b=e.target.closest(".x");if(!b)return;
+  if(b.dataset.c==="operadores"&&OP&&b.dataset.id===OP.id){flash("No puedes eliminar tu propio usuario");return}
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="¿Seguro?";setTimeout(()=>{b.dataset.sure="";b.textContent="✕"},3000);return}
+  try{const c=b.dataset.c,id=b.dataset.id;await db.doc(c+"/"+id).delete();for(const x of ["costos_rep","costos_ven","costos","claves"])if((c==="reparaciones"&&x==="costos_rep")||(c==="ventas"&&x==="costos_ven")||(c==="productos"&&x==="costos")||(c==="operadores"&&x==="claves"))db.doc(x+"/"+id).delete().catch(()=>{})}catch(err){flash("No se pudo eliminar")}});
+
+document.querySelectorAll('input[name=fecha]').forEach(i=>i.value=today());
+$("f-rpt").desde.value=today().slice(0,8)+"01";$("f-rpt").hasta.value=today();
+let RPT={R:[],V:[],A:[]};
+const grp=(a,key,gf,asc)=>{const o={};a.forEach(r=>{const k=key(r)||"—",x=o[k]||(o[k]={k,n:0,q:0,t:0,g:0,e:0,q2:0,p:0,pd:0});x.p+=payAmt(r);x.pd+=payDue(r);x.n+=r.tipo==="ADELANTO"?0:1;x.q+=num(r.cantidad||1);x.t+=tot(r);x.e+=num(r.efectivo);x.q2+=num(r.qr);if(ADMIN&&gf)x.g+=gf(r)});return Object.values(o).sort(asc?(x,y)=>x.k.localeCompare(y.k):(x,y)=>y.t-x.t)};
+function renderRpt(){
+  if(!ADMIN||cur!=="rpt")return;
+  const f=$("f-rpt"),d1=f.desde.value||"0000",d2=f.hasta.value||"9999",ty=f.tipo.value,inD=r=>(r.fecha||"")>=d1&&(r.fecha||"")<=d2,inR=r=>!r.anulada&&inD(r);
+  const R=ty==="ven"?[]:S.rep.filter(inR),V=ty==="rep"?[]:S.ven.filter(inR),A=[...(ty==="ven"?[]:S.rep),...(ty==="rep"?[]:S.ven)].filter(r=>r.anulada&&inD(r));RPT={R,V,A};
+  const sum=(a,g)=>a.reduce((s,r)=>s+g(r),0),ef=sum(R,r=>num(r.efectivo))+sum(V,r=>num(r.efectivo)),qr=sum(R,r=>num(r.qr))+sum(V,r=>num(r.qr)),c=(l,v,p)=>`<div class="card"><small>${l}</small><strong class="${p?"pos":""}">${m(v)}</strong></div>`;
+  const g1=ADMIN?sum(R,gRep):0,g2=ADMIN?sum(V,gVen):0,pg=sum(R,payDue);
+  $("rpt-cards").innerHTML='<div class="cards">'+c("Ingresos",ef+qr)+c("Efectivo",ef)+c("QR",qr)+c("Reparaciones",R.filter(r=>r.tipo!=="ADELANTO").length)+c("Ventas",V.length)+c("A pagar técnicos",pg)+c("Anuladas",A.length)+c("Descuentos",sum(V,r=>num(r.descuento)))+(ADMIN?c("Ganancia reparaciones",g1,1)+c("Ganancia ventas",g2,1)+c("Ganancia neta",g1+g2-pg,1):"")+"</div>";
+  const G=ADMIN?[{h:"Ganancia",n:1,f:x=>x.g}]:[];
+  table($("rpt-usr"),[{h:"Usuario",f:x=>x.k},{h:"Movimientos",n:1,f:x=>x.n},{h:"Efectivo",n:1,f:x=>x.e},{h:"QR",n:1,f:x=>x.q2},{h:"Total",n:1,f:x=>x.t}],grp([...R,...V],r=>r.por||"SIN DATO"));
+  table($("rpt-tec"),[{h:"Técnico",f:x=>x.k},{h:"Reparaciones",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t},{h:"Pago",n:1,f:x=>x.pd},...G],grp(R,r=>U(r.tecnico),gRep));
+  table($("rpt-ven"),[{h:"Vendedor",f:x=>x.k},{h:"Ventas",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t},...G],grp(V,r=>U(r.vendedor),gVen));
+  table($("rpt-prod"),[{h:"Producto",f:x=>x.k},{h:"Unidades",n:1,f:x=>x.q},{h:"Total",n:1,f:x=>x.t},...G],grp(V,r=>r.producto,gVen));
+  table($("rpt-tipo"),[{h:"Tipo",f:x=>x.k},{h:"Cantidad",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t},...G],grp(R,r=>U(r.reparacion),gRep));
+  table($("rpt-dia"),[{h:"Fecha",f:x=>x.k},{h:"Movimientos",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t}],grp([...R,...V],r=>r.fecha,null,1));
+  table($("rpt-anu"),[{h:"Fecha",f:r=>r.fecha},{h:"Hora",f:r=>r.hora||""},{h:"Tipo",f:r=>r.producto?"Venta":"Reparación"},{h:"Cliente",f:r=>r.cliente||"SIN NOMBRE"},{h:"Detalle",f:r=>r.reparacion||r.producto||""},{h:"Total",n:1,f:tot},{h:"Motivo",f:r=>r.motivo||""},{h:"Anulado por",f:r=>(r.anuladaPor||"")+(r.anuladaEn?" · "+r.anuladaEn:"")},{h:"Registró",f:r=>r.por||"—"}],A);
+  const wu=waUrl(repText(R,V,A,"Del "+(f.desde.value||"…")+" al "+(f.hasta.value||"…"),ME)),rw=$("rwa");rw.classList.toggle("hide",!wu);if(wu)rw.href=wu;
+}
+$("f-rpt").addEventListener("input",renderRpt);$("f-rpt").addEventListener("change",renderRpt);
+$("rcsv").onclick=async()=>{
+  const dw=await claude.use("downloads");if(!dw)return flash("La descarga no está disponible");
+  const q=v=>{let t=String(v??"");if(typeof v==="string"&&/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+  const rows=[["Tipo","Fecha","Hora","Cliente","Detalle","Total","Efectivo","QR",...(ADMIN?["Ganancia"]:[]),"Estado","Motivo","Registró"]];
+  RPT.R.forEach(r=>rows.push(["Reparación",r.fecha,r.hora||"",r.cliente||"SIN NOMBRE",(r.reparacion||"")+" "+[r.marca,r.modelo].filter(Boolean).join(" "),tot(r),num(r.efectivo),num(r.qr),...(ADMIN?[gRep(r)]:[]),"ACTIVO","",r.por||""]));
+  RPT.V.forEach(r=>rows.push(["Venta",r.fecha,r.hora||"",r.cliente||"SIN NOMBRE",(r.producto||"")+" x"+(r.cantidad||1),tot(r),num(r.efectivo),num(r.qr),...(ADMIN?[gVen(r)]:[]),"ACTIVO","",r.por||""]));
+  RPT.A.forEach(r=>rows.push([r.producto?"Venta":"Reparación",r.fecha,r.hora||"",r.cliente||"SIN NOMBRE",(r.reparacion||r.producto||"")+" "+[r.marca,r.modelo].filter(Boolean).join(" "),tot(r),num(r.efectivo),num(r.qr),...(ADMIN?[0]:[]),"ANULADO",r.motivo||"",r.por||""]));
+  try{await dw.save({filename:"reporte-"+today()+".csv",data:"\ufeff"+rows.map(x=>x.map(q).join(",")).join("\n")})}catch(e){flash("No se guardó el archivo")}};
+const normCI=v=>String(v||"").trim().toUpperCase().replace(/\s+/g,"");
+async function resolveCli(d){
+  const n=U(d.cliente),t=(d.telefono||"").trim(),ci=normCI(d.ci);if(!n&&!t&&!ci)return"";
+  const c=S.cli.find(x=>ci&&normCI(x.ci)===ci)||S.cli.find(x=>t&&x.telefono===t)||S.cli.find(x=>n&&U(x.nombre)===n&&(!t||!x.telefono)&&(!ci||!x.ci));
+  if(c){const up={};if(ci&&!c.ci)up.ci=ci;if(t&&!c.telefono)up.telefono=t;if(Object.keys(up).length)db.doc("clientes/"+c.id).update(up).catch(()=>{});return c.id}
+  return (await db.collection("clientes").add({nombre:n,telefono:t,ci,creado:today()})).id}
+function wire(){
+  const sub=(col,key,map)=>db.collection(col).onSnapshot(s=>{S[key]=map?Object.fromEntries(s.docs.map(d=>[d.id,d.data()])):s.docs.map(d=>({id:d.id,...d.data()}));live.className="live on";setLive("Guardado en este equipo");render()},()=>{});
+  sub("reparaciones","rep");sub("recepciones","rec");sub("ventas","ven");sub("productos","prod");sub("entregas","ent");db.collection("operadores").onSnapshot(s=>{S.ops=s.docs.map(d=>({id:d.id,...d.data()}));OPSL=true;if(OP){const o=S.ops.find(x=>x.id===OP.id);if(!o||o.activo===false||(o.admin&&!CAN_EDIT))setOP(null);else setOP(o)}render()},()=>{});
+  db.collection("claves").onSnapshot(s=>{S.claves=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));CLV=true;render()},()=>{});
+  db.collection("cajas").onSnapshot(s=>{S.cajas=s.docs.map(d=>({id:d.id,...d.data()}));CJL=true;render()},()=>{});sub("clientes","cli");db.doc("catalogo/pantallas").onSnapshot(s=>{S.pan=s.exists?(s.data().items||[]):[];render()},()=>{});if(CAN_EDIT)db.doc("costos_pan/lista").onSnapshot(s=>{S.cosPan=s.exists?(s.data().map||{}):{};render()},()=>{});sub("cotizaciones","cot");
+  db.doc("config/whatsapp").onSnapshot(s=>{S.wa=s.exists?(s.data().numero||""):"";render()},()=>{});
+  db.doc("config/qr").onSnapshot(s=>{S.qr=s.exists?s.data().id:null;render()},()=>{});
+  
+  if(CAN_EDIT){sub("tecnicos","tecs");sub("pagos_tec","ptec");sub("costos","cos",1);sub("costos_rep","cosRep",1);sub("costos_ven","cosVen",1)}
+  const go=(id,fn)=>$(id).addEventListener("submit",async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));try{await fn(f,d)}catch(err){flash("No se pudo guardar: "+(err.message||err.code||"error"))}});
+  go("f-rep",async(f,d)=>{
+    if(/^[\d\s.,]+$/.test(d.reparacion.trim()))return flash("La reparación no puede ser solo números");
+    if(!mixOk(d))return flash("Efectivo + QR debe ser igual al monto total");
+    const cid=await resolveCli(d);const o={...WHO(),tipo:"COBRO",fecha:today(),cid,cliente:U(d.cliente),telefono:d.telefono.trim(),ci:normCI(d.ci),tecnico:U(d.tecnico),reparacion:U(d.reparacion),marca:mk(d),modelo:U(d.modelo),obs:d.obs.trim(),total:num(d.total),efectivo:num(d.efectivo),qr:num(d.qr)};
+    const file=f.foto.files[0];if(file&&assets)o.foto=(await assets.upload(await shrink(file))).id;
+    const ref=await db.collection("reparaciones").add(o);
+    if(ADMIN&&(d.rtienda||d.rtec))await db.doc("costos_rep/"+ref.id).set({rtienda:num(d.rtienda),rtec:num(d.rtec)});
+    f.reset()});
+  go("f-ven",async(f,d)=>{
+    const p=S.prod.find(x=>x.id===d.pid);if(!p)return flash("Elige un producto");
+    if(!mixOk(d))return flash("Efectivo + QR debe ser igual al total");
+    if(num(d.cantidad)>stock(p.id))return flash("Stock insuficiente: quedan "+stock(p.id));
+    const sbt=num(d.cantidad)*num(d.precio),desc=num(d.descuento);if(desc>sbt)return flash("El descuento no puede ser mayor al subtotal");if(desc>0&&!can("descuento"))return flash("No tienes permiso para aplicar descuentos");const cid=await resolveCli(d);await db.collection("ventas").add({...WHO(),fecha:today(),vendedor:U(ME),cid,cliente:U(d.cliente),telefono:d.telefono.trim(),ci:normCI(d.ci),pid:p.id,producto:p.nombre,cantidad:num(d.cantidad),precio:num(d.precio),descuento:desc,total:Math.round((sbt-desc)*100)/100,efectivo:num(d.efectivo),qr:num(d.qr)});
+    f.reset()});
+  go("f-prod",async(f,d)=>{
+    const ref=await db.collection("productos").add({...WHO(),nombre:U(d.nombre),codigo:d.codigo.trim(),marca:mk(d),precio:num(d.precio)});
+    if(ADMIN&&d.costo)await db.doc("costos/"+ref.id).set({costo:num(d.costo)});
+    f.reset()});
+  go("f-ent",async(f,d)=>{
+    if(!S.prod.some(x=>x.id===d.pid))return flash("Elige un producto");
+    await db.collection("entregas").add({...WHO(),fecha:d.fecha,promotor:U(d.promotor),pid:d.pid,cantidad:num(d.cantidad)});
+    f.reset()});
+  go("f-cot",async(f,d)=>{const pk=U(d.marca)+"|"+U(d.modelo),cat=S.pan.find(x=>x.k===pk);if(cat&&/PANTALLA/.test(U(d.servicio))&&num(d.precio)<cat.minimo)return flash("Precio mínimo para este cambio de pantalla: Bs "+m(cat.minimo));const o={...WHO(),fecha:today(),cliente:U(d.cliente),telefono:d.telefono.trim(),marca:U(d.marca),modelo:U(d.modelo),servicio:U(d.servicio),precio:num(d.precio),nota:d.nota.trim(),pk:cat?pk:""};const ref=await db.collection("cotizaciones").add(o);f.reset();showQuote({id:ref.id,...o})});
+  go("f-cat",async(f,d)=>{const marca=U(d.marca),modelo=U(d.modelo),costo=num(d.precio),k=marca+"|"+modelo,items=S.pan.filter(x=>x.k!==k);items.push({k,marca,modelo,minimo:costo+MARGEN});await saveCat(items,{...S.cosPan,[k]:costo});f.reset()});
+  go("f-imp",async(f,d)=>{
+    const mp=new Map(S.pan.map(x=>[x.k,x])),map={...S.cosPan},rows=d.txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,600);let ok=0,bad=0;
+    for(const l of rows){let p=l.split(/\t|;/);if(p.length<3)p=l.split(",");if(p.length<3){bad++;continue}
+      const marca=U(p[0]),modelo=U(p.slice(1,-1).join(" ")),costo=parseFloat(String(p[p.length-1]).replace(",","."));
+      if(!marca||!modelo||isNaN(costo)){bad++;continue}
+      const k=marca+"|"+modelo;mp.set(k,{k,marca,modelo,minimo:costo+MARGEN});map[k]=costo;ok++}
+    await saveCat([...mp.values()],map);flash(ok+" importados"+(bad?", "+bad+" omitidos":""));f.reset()});
+  go("f-rec",async(f,d)=>{
+    const monto=num(d.monto),adel=num(d.total);
+    if(!(d.ci||"").trim()&&!(d.telefono||"").trim())return flash("Escribe el carnet de identidad o el teléfono del cliente");
+    if(/^[\d\s.,]+$/.test(d.reparacion.trim()))return flash("El trabajo no puede ser solo números");
+    if(!(monto>0))return flash("Escribe el monto del trabajo");
+    if(adel>monto)return flash("El adelanto no puede ser mayor al monto");
+    if(adel>0&&!mixOk(d))return flash("Efectivo + QR debe ser igual al adelanto");
+    const cid=await resolveCli(d),ad={total:adel,efectivo:adel>0?num(d.efectivo):0,qr:adel>0?num(d.qr):0};
+    const o={...WHO(),fecha:today(),cid,cliente:U(d.cliente),telefono:d.telefono.trim(),ci:normCI(d.ci),tecnico:U(d.tecnico),reparacion:U(d.reparacion),marca:mk(d),modelo:U(d.modelo),obs:d.obs.trim(),monto,estado:"PENDIENTE",adelanto:ad};
+    const file=f.foto.files[0];if(file&&assets)o.foto=(await assets.upload(await shrink(file))).id;
+    const ref=await db.collection("recepciones").add(o);
+    if(adel>0)await db.collection("reparaciones").add({...WHO(),tipo:"ADELANTO",rid:ref.id,fecha:today(),cid,cliente:o.cliente,telefono:o.telefono,ci:o.ci||"",tecnico:o.tecnico,reparacion:o.reparacion,marca:o.marca,modelo:o.modelo,total:adel,efectivo:ad.efectivo,qr:ad.qr});
+    f.reset();showRec({id:ref.id,...o})});
+  go("f-dlv",async(f,d)=>{
+    const o=DLV;if(!o)return;const monto=num(d.monto),adel=num((o.adelanto||{}).total),saldo=Math.max(0,Math.round((monto-adel)*100)/100);
+    if(!(monto>0))return flash("Escribe el monto final");
+    if(saldo>0&&!mixOk({total:saldo,efectivo:d.efectivo,qr:d.qr}))return flash("Efectivo + QR debe ser igual al saldo");
+    const w=WHO(),sd={total:saldo,efectivo:saldo>0?num(d.efectivo):0,qr:saldo>0?num(d.qr):0};
+    const ref=await db.collection("reparaciones").add({...w,tipo:"SALDO",rid:o.id,fecha:today(),cid:o.cid||"",cliente:o.cliente||"",telefono:o.telefono||"",ci:o.ci||"",tecnico:o.tecnico,reparacion:o.reparacion,marca:o.marca,modelo:o.modelo,total:saldo,efectivo:sd.efectivo,qr:sd.qr});
+    if(ADMIN&&(d.rtienda||d.rtec))await db.doc("costos_rep/"+ref.id).set({rtienda:num(d.rtienda),rtec:num(d.rtec)});
+    const upd={estado:"ENTREGADO",monto,entregaFecha:today(),entregaHora:w.hora,entregadoPor:ME,saldo:sd};
+    await db.doc("recepciones/"+o.id).update(upd);
+    $("emodal").classList.add("hide");DLV=null;showRec({...o,...upd})});
+  go("f-cli",async(f,d)=>{const n=U(d.nombre),t=d.telefono.trim(),ci=normCI(d.ci);if(!n&&!t&&!ci)return flash("Escribe un nombre, teléfono o CI");if(ci&&S.cli.some(x=>normCI(x.ci)===ci))return flash("Ya existe un cliente con ese CI");await db.collection("clientes").add({nombre:n,telefono:t,ci,creado:today()});f.reset()});
+  setTimeout(()=>{if(!live.classList.contains("on"))setLive("Sin respuesta de la base de datos")},10000);
+}
+(async()=>{
+  try{user=await claude.use("user");db=await claude.use("db");assets=await claude.use("assets")}catch(e){}
+  if(!db||!user){setLive("Inicia sesión para usar el sistema");render();return}
+  UID=await user.id();CAN_EDIT=(await user.isOwner())||(await user.canEdit());
+  wire();render();
+})();
+</script>
+<script>
+$("rprint").onclick=()=>window.print();
+$("rprt").onclick=()=>window.print();
+$("bk-dl").onclick=async()=>{try{const t=await TIENDA_BK.exportAll(),b=new Blob([t],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="respaldo-tienda-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);flash("Respaldo descargado")}catch(e){flash("No se pudo crear el respaldo")}};
+$("bk-up").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await TIENDA_BK.importAll(await f.text());flash("Respaldo restaurado")}catch(x){flash("Archivo de respaldo no válido")}e.target.value=""};
+if(window.__STORE_ERR)setTimeout(()=>setLive("⚠ Este navegador no permite guardar datos (modo privado)"),1500);
+</script>
+</body>
+</html>
