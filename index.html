@@ -47,7 +47,7 @@ td.n,th.n{text-align:right}
 </style>
 </head>
 <body>
-<header><h1>📱 Tienda de Celulares</h1><span class="live" id="live"><b></b><span>Conectando…</span></span><button class="btn" id="logout" style="background:var(--mu)">Cerrar sesión</button></header>
+<header><h1>📱 Tienda de Celulares</h1><span class="live" id="live"><b></b><span>Conectando…</span></span><span class="live hide" id="sync-st"></span><button class="btn" id="logout" style="background:var(--mu)">Cerrar sesión</button></header>
 <nav id="nav"></nav>
 <main>
 <p class="msg hide" id="noacc"></p>
@@ -103,13 +103,15 @@ td.n,th.n{text-align:right}
 <div class="macts" style="justify-content:flex-start;margin:0 0 8px"><button class="btn" id="op-new">+ Nuevo usuario</button></div>
 <div class="wrap" id="t-ops"></div>
 <p class="msg" style="padding-left:0">Cada usuario crea su propia contraseña la primera vez que entra. Con 🔑 se la restableces para que cree una nueva.</p>
+<h3>Google Sheets</h3><div class="card"><p class="msg" style="padding:0 0 8px">Sincroniza los datos entre varios equipos usando tu hoja de cálculo como base de datos.</p><div class="macts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="sync-open2">Configurar conexión</button><button class="btn" id="sy-now" style="background:var(--mu)">Sincronizar ahora</button></div></div>
 <h3>Respaldo de datos</h3><div class="card"><p class="msg" style="padding:0 0 8px">Los datos se guardan en <b>este navegador y este equipo</b>. Descarga un respaldo seguido para no perderlos, y úsalo para pasar la información a otro equipo.</p><div class="macts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="bk-dl">Descargar respaldo</button><label class="btn" style="background:var(--mu);cursor:pointer">Restaurar respaldo<input id="bk-up" type="file" accept=".json,application/json" class="hide"></label></div></div>
 <h3>WhatsApp del administrador</h3><div class="card"><input id="wa-in" placeholder="Número con código de país (ej. 59171234567)" inputmode="tel"><div class="macts"><button class="btn" id="wa-sv">Guardar número</button></div><p class="msg" style="padding:6px 0">Al cerrar sesión se abre WhatsApp con el reporte listo para enviar a este número.</p></div>
 <h3>QR de pago</h3><div class="card"><img id="qprev" class="hide" style="max-width:180px;display:block;margin-bottom:8px" alt="QR de pago"><input id="qfile" type="file" accept="image/*"><p class="msg" style="padding:6px 0">Sube la imagen del QR de cobro de la tienda. Se mostrará al cliente cuando pague por QR.</p></div>
 </section>
 </main>
-<div id="lock" class="hide" style="position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="width:100%;max-width:340px;text-align:center"><h2 style="margin:0 0 8px">📱 Tienda de Celulares</h2><p class="msg" id="lock-msg"></p><input id="lock-n" class="hide" placeholder="Nombre completo" style="margin-bottom:8px"><input id="lock-u" placeholder="Usuario" autocomplete="username" autocapitalize="none" style="margin-bottom:8px"><input id="lock-pw" type="password" placeholder="Contraseña" autocomplete="current-password"><input id="lock-pw2" class="hide" type="password" placeholder="Repite la contraseña" autocomplete="new-password" style="margin-top:8px"><div class="macts"><button class="btn" id="lock-go">Entrar</button></div><p class="msg" id="lock-err" style="color:var(--bad)"></p></div></div>
+<div id="lock" class="hide" style="position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="width:100%;max-width:340px;text-align:center"><h2 style="margin:0 0 8px">📱 Tienda de Celulares</h2><p class="msg" id="lock-msg"></p><input id="lock-n" class="hide" placeholder="Nombre completo" style="margin-bottom:8px"><input id="lock-u" placeholder="Usuario" autocomplete="username" autocapitalize="none" style="margin-bottom:8px"><input id="lock-pw" type="password" placeholder="Contraseña" autocomplete="current-password"><input id="lock-pw2" class="hide" type="password" placeholder="Repite la contraseña" autocomplete="new-password" style="margin-top:8px"><div class="macts"><button class="btn" id="lock-go">Entrar</button></div><p class="msg" id="lock-err" style="color:var(--bad)"></p><p class="msg" style="padding:4px"><a href="#" id="sync-open" style="color:var(--ac)">☁ Conectar con Google Sheets</a></p></div></div>
 <div id="omodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:420px"><b>Cerrar sesión</b><pre id="orep" style="white-space:pre-wrap;font:12px/1.4 monospace;max-height:40vh;overflow:auto;margin:8px 0"></pre><div class="macts" style="flex-wrap:wrap"><a class="btn" id="owa" target="_blank" rel="noopener" style="text-decoration:none">Enviar reporte por WhatsApp</a><button class="btn" id="ocopy" style="background:var(--mu)">Copiar</button><button class="btn" id="ook" style="background:var(--bad)">Cerrar sesión</button><button class="btn" id="ocan" style="background:var(--mu)">Cancelar</button></div><p class="msg" id="onum"></p></div></div>
+<div id="symodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:110"><div class="card" style="width:100%;max-width:420px;max-height:92vh;overflow:auto"><b>Conexión con Google Sheets</b><p class="msg" style="padding:6px 0">Pega la URL de tu aplicación web (termina en /exec) y la clave (TOKEN) que escribiste en el script.</p><input id="sy-url" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="none" style="margin-bottom:6px"><input id="sy-token" placeholder="Clave (TOKEN)" autocapitalize="none" style="margin-bottom:6px"><input id="sy-code" placeholder="…o pega aquí un código de conexión" autocapitalize="none"><p class="msg" id="sy-msg" style="padding:8px 0"></p><div class="macts" style="flex-wrap:wrap"><button class="btn" id="sy-go">Conectar</button><button class="btn" id="sy-copy" style="background:var(--ok)">Copiar código</button><button class="btn" id="sy-off" style="background:var(--bad)">Desconectar</button><button class="btn" id="sy-cn" style="background:var(--mu)">Cerrar</button></div></div></div>
 <div id="tmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:380px"><b id="t-t"></b><p class="msg" id="t-net" style="padding:8px 0"></p><small>Porcentaje de pago (%)</small><input id="t-pct" type="number" min="0" max="100" step="any"><small>Descuento en Bs (opcional)</small><input id="t-desc" type="number" min="0" step="any"><small>Nota (opcional)</small><input id="t-nota"><div class="macts" style="flex-wrap:wrap"><button class="btn" id="t-pay">Registrar pago</button><button class="btn" id="t-sv" style="background:var(--ok)">Solo guardar %</button><button class="btn" id="t-cn" style="background:var(--mu)">Cancelar</button></div></div></div>
 <div id="emodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:55"><div class="card" style="width:100%;max-width:380px;max-height:90vh;overflow:auto"><b>Cobrar y entregar equipo</b><p class="msg" id="dlv-i" style="padding:6px 0"></p>
 <form id="f-dlv" style="grid-template-columns:1fr;border:0;padding:0;margin:0;background:none"><small>Monto final del trabajo</small><input name="monto" type="number" min="0.01" step="any" required><small>Saldo a cobrar (monto − adelanto)</small><input name="total" type="number" readonly><input name="efectivo" type="number" min="0" step="any" placeholder="Efectivo" disabled><input name="qr" type="number" min="0" step="any" placeholder="QR" disabled><input class="adm" name="rtienda" type="number" min="0" step="any" placeholder="Repuesto tienda"><input class="adm" name="rtec" type="number" min="0" step="any" placeholder="Repuesto técnico"><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><div class="macts"><button class="btn">Cobrar y entregar</button><button type="button" class="btn" id="dlv-cn" style="background:var(--mu)">Cancelar</button></div></form></div></div>
@@ -129,11 +131,18 @@ td.n,th.n{text-align:right}
 })();
 </script>
 <script>
-/* ===== Capa de datos local =====
-   Guarda todo en este navegador (IndexedDB). No necesita servidor ni cuentas externas. */
+/* ===== Capa de datos: copia local (IndexedDB) + sincronización con Google Sheets =====
+   Todo se guarda primero en este equipo. Si conectas Google Sheets, los cambios se envían
+   a la hoja y se descargan los de los demás equipos cada ~10 segundos. */
 (function(){
   const SEED=[["ZTE","ZTE A7s",160],["ZTE","ZTE A51/A71",160],["ZTE","ZTE A54/A34",160],["ZTE","ZTE V20 SMART",170],["ZTE","ZTE V50 Desing",170],["ZTE","ZTE V50 Smart",180],["ZTE","ZTE V60",200],["ZTE","ZTE NUBIA NEO 2",260],["ZTE","ZTE V40 Desing",160],["ZTE","ZTE V40 SMART",160],["ZTE","ZTE V40",160],["ZTE","ZTE V40 VITA",160],["VIVO","ViVo Y20/Y20i/Y21s",160],["FREEYOND","Freeyond M5A",250],["FREEYOND","Freeyond F9",220],["BLU","Blu G73",180],["APPLE","6s",150],["APPLE","6S PLUS",160],["APPLE","7G",150],["APPLE","7 Plus",160],["APPLE","8G",150],["APPLE","8 Plus",160],["APPLE","X GX",430],["APPLE","XS GX",430],["APPLE","11 GX",260],["APPLE","XS MAX GX",550],["APPLE","XR GX",260],["APPLE","11 GX 2",280],["APPLE","11 pro GX",520],["APPLE","11 pro max GX",630],["APPLE","12 GX",670],["APPLE","12 pro GX",670],["APPLE","13 GX",900],["APPLE","13 pro GX",1000],["APPLE","13 pro max GX",1500],["TECNO","Spark 6 Go",140],["TECNO","Spark 6/Pova/Camon16/Hot 10",160],["INFINIX","Spark 6/Pova/Camon16/Hot 10",160],["TECNO","Spark 7/7T",150],["TECNO","Spark 8C",150],["TECNO","Spark Go 2022",150],["TECNO","Spark Go 2023",150],["TECNO","Spark Go 2024 CDOT",150],["TECNO","Spark Go 2024 TXD",160],["TECNO","Spark Go 2024 DJN",170],["TECNO","Spark Go 1 TXD",160],["TECNO","Spark 10 Pro",190],["TECNO","Spark 20 Pro",190],["TECNO","Pova 2/3",200],["TECNO","Pova 4",170],["TECNO","Pova 5",190],["TECNO","Camon 17 Pro",190],["TECNO","Camon 18P",190],["TECNO","Camon 17P",180],["INFINIX","Hot 50i",170],["INFINIX","Hot 10",160],["INFINIX","Hot 10 Play",160],["INFINIX","Hot 11 Play",160],["INFINIX","Hot 12/12 Play",160],["INFINIX","Hot 20/20 Play",160],["INFINIX","Smart 9",160],["INFINIX","Smart 9 TXD /DPT",170],["INFINIX","Note 12 Incell",210],["REALME","Realme C3",150],["REALME","Realme C11 2021",150],["REALME","Realme C21y",150],["REALME","Realme C35",160],["REALME","Realme C53",170],["REALME","Realme C55",170],["REALME","Realme C65",170],["REALME","Realme C67 4G",170],["REALME","Realme 8 5g",170],["REALME","Realme 8i",170],["REALME","Realme 9i",170],["REALME","Realme 7 4G",160],["REALME","Realme 6",160],["REALME","Realme 6 Pro",250],["REALME","Realme C75",240],["REALME","Realme Note 50",170],["REALME","Realme 11 5g",170],["REALME","Realme 7 Pro Incell",180],["REALME","Realme 9 Pro/9Pro+",180],["REALME","Realme GT Neo2 Incell",190],["REALME","Realme GT Master Edition Incell",190],["XIAOMI","Redmi A1/A2",150],["XIAOMI","RDM 9",150],["XIAOMI","RDM 9A/C",150],["XIAOMI","RDM 9T",150],["XIAOMI","RDM 10 4G",160],["XIAOMI","RDM 10 5G",160],["XIAOMI","RDM NOTE 10 5G",160],["XIAOMI","Note 7",150],["XIAOMI","Note 8",150],["XIAOMI","Note 8 Pro",150],["XIAOMI","Note 9",150],["XIAOMI","Note 10 4G /10s Incell",170],["XIAOMI","Note 10 4g /10s Oled",410],["XIAOMI","Note 11/11s/12s Incell",180],["XIAOMI","Note 11/11s/12s Oled",430],["XIAOMI","Note 10 Pro 4g Incell",180],["XIAOMI","Note 10 Pro Incell",180],["XIAOMI","Note 10 Pro Oled",470],["XIAOMI","Note 11 Pro Incell",180],["XIAOMI","Note 11 Pro Oled",470],["XIAOMI","Note 11 Pro+ Incell",180],["XIAOMI","Note 11 Pro + Oled",460],["XIAOMI","Note 12 4G Oled",500],["XIAOMI","Note 12 4G Incell",190],["XIAOMI","Note 12 Pro 4G Incell",180],["XIAOMI","Note 12 Pro 4G Oled",470],["XIAOMI","Note 13 Pro 5G Incell",200],["XIAOMI","Mi 9T/9T Pro Incell",200],["XIAOMI","Mi 9T/9T Pro Oled",500],["XIAOMI","Mi 10 Curvo",550],["XIAOMI","Mi 10T/10T Pro Ori",250],["XIAOMI","Mi 10 Lite Incell",200],["XIAOMI","Mi 11T Oled",580],["XIAOMI","Mi 11T Incell",220],["XIAOMI","Mi 11T Pro Oled",580],["XIAOMI","Mi 11T Pro Incell",220],["XIAOMI","Poco M3",150],["XIAOMI","Poco M3 Pro Pro",170],["XIAOMI","Poco M6 Pro 5G",170],["XIAOMI","Poco M6 Pro 4G Incell",220],["XIAOMI","Poco M6 Pro 4G Oled",550],["XIAOMI","Poco X3 Copia",170],["XIAOMI","Poco X3 GT Copa",170],["XIAOMI","Poco X6 Pro 5G Oled",630],["XIAOMI","Poco F3 5G Incell",220],["XIAOMI","Poco F3 5G Oled",500],["HUAWEI","Y5 2019",140],["HUAWEI","Y6 2019",150],["HUAWEI","Y6P",150],["HUAWEI","Y7P",160],["HUAWEI","Y7A",160],["HUAWEI","Y9 2019 Copia",160],["HUAWEI","Y9 2019 Ori",200],["HUAWEI","Y9 Prime Copia",160],["HUAWEI","Y9 Prime Ori",200],["HUAWEI","Y9s Copia",160],["HUAWEI","Y9s Ori",200],["HUAWEI","Y9A Copia",180],["HUAWEI","Y9A Ori",210],["HUAWEI","Mate 20 Ori",350],["HUAWEI","Mate 20 Lite",160],["HUAWEI","Mate 10 Lite",150],["HUAWEI","Mate 10 Pro Incell",250],["HUAWEI","P20 lite",150],["HUAWEI","P20 Pro Incell",260],["HUAWEI","P30 Incell",260],["HUAWEI","P30 lite Copia",160],["HUAWEI","P30 Lite Ori",200],["HUAWEI","P40 Lite Copia",160],["HUAWEI","P40 Lite Ori",200],["HUAWEI","Nova 9SE Ori",250],["HONOR","Honor X5",150],["HONOR","Honor X5B/Honor X5B Plus",160],["HONOR","Honor X6 /X6s",160],["HONOR","Honor X6A",160],["HONOR","Honor X6B",160],["HONOR","Honor X7 Version B",160],["HONOR","Honor X7A",160],["HONOR","Honor X7B Ori",200],["HONOR","Honor X7C",180],["HONOR","Honor X8 Copia",170],["HONOR","Honor X8 Ori",200],["HONOR","Honor X8A Copia",170],["HONOR","Honor X8A Ori",200],["HONOR","Honor X8B Oled",530],["HONOR","Honor X8B Incell",260],["HONOR","Honor X9 4G",190],["HONOR","Honor 50 Lite Copia",190],["HONOR","Honor 50 Lite Ori",220],["HONOR","Honor 50",550],["HONOR","Honor 70",550],["HONOR","Honor 90",550],["SAMSUNG","J5 Prime",140],["SAMSUNG","J7 Prime",140],["SAMSUNG","A01 Core",140],["SAMSUNG","A01M",140],["SAMSUNG","A02/A12 Universal",140],["SAMSUNG","A02s/A03s/A03",140],["SAMSUNG","A03 Core",140],["SAMSUNG","A04",140],["SAMSUNG","A04E",140],["SAMSUNG","A05",150],["SAMSUNG","A05s",170],["SAMSUNG","A06",170],["SAMSUNG","A10",140],["SAMSUNG","A10s",140],["SAMSUNG","A11",150],["SAMSUNG","A12/M12/A02 Universal",140],["SAMSUNG","A13 4g M336B",150],["SAMSUNG","A14 5G",170],["SAMSUNG","A20s",140],["SAMSUNG","A21s",140],["SAMSUNG","A22 5g",170],["SAMSUNG","A23 4G A235F",150],["SAMSUNG","A23 /M23 M236B",150],["SAMSUNG","A23 4G M336B",150],["SAMSUNG","A23 5G",150],["SAMSUNG","M31 Incell C/M",190],["SAMSUNG","M22 Incell C/M",180],["SAMSUNG","M32 Incell C/M",190],["SAMSUNG","M51 Incell C/M infinita",200],["SAMSUNG","M51 Oled C/M infinita",500],["SAMSUNG","A15 Incell S/M",180],["SAMSUNG","A15 Incell C/M",200],["SAMSUNG","A20 Incell C/M",170],["SAMSUNG","A22 incell C/M",180],["SAMSUNG","A24 Incell C/M",200],["SAMSUNG","A24 Oled C/M infinita",500],["SAMSUNG","A25 Incell S/M",180],["SAMSUNG","A25 Incell C/M",200],["SAMSUNG","A30/A50 Incell C/M",180],["SAMSUNG","A30s Incell C/M",180],["SAMSUNG","A31 Incell C/M",180],["SAMSUNG","A31 Oled C/M",390],["SAMSUNG","A32 4G Incell C/M",200],["SAMSUNG","A32 4G Oled C/M",420],["SAMSUNG","A33 Incell C/M",220],["SAMSUNG","A33 Oled C/M",450],["SAMSUNG","A34 Incell C/M",230],["SAMSUNG","A34 Oled C/M infinita",530],["SAMSUNG","A51 Incell C/M infinita",190],["SAMSUNG","A51 Oled C/M infinita",430],["SAMSUNG","A52 Incell C/M infinita",230],["SAMSUNG","A52 Oled C/M infinita",480],["SAMSUNG","A53 Oled C/M infinita",490],["SAMSUNG","A54 Oled C/M infinita",520],["SAMSUNG","A70 Incell C/M infinita",190],["SAMSUNG","A70 Oled C/M infinita",620],["SAMSUNG","A71 Incell C/M Infinita",200],["SAMSUNG","A71 Oled C/M Infinita",480],["SAMSUNG","A72 Oled C/M Infinita",530],["SAMSUNG","S20 FE Incell C/M Infinita",380]];
-  let idb=null,mem={},blobs={},urls={},subs=[];
+  const LS=window.localStorage;
+  let idb=null,mem={},blobs={},urls={},subs=[],cfg=null,cursor=0,lastVer=-1,queue=[],aq=[],busy=false,ticking=false,kt=null,pulledOK=false;
+  const failed={},fetching={};
+  try{cfg=JSON.parse(LS.getItem("tienda_sheets")||"null");cursor=Number(LS.getItem("tienda_cursor")||0);queue=JSON.parse(LS.getItem("tienda_queue")||"[]");aq=JSON.parse(LS.getItem("tienda_aq")||"[]")}catch(e){}
+  const saveQ=()=>{try{LS.setItem("tienda_queue",JSON.stringify(queue));LS.setItem("tienda_aq",JSON.stringify(aq))}catch(e){}};
+  const hhmm=()=>new Date().toTimeString().slice(0,5);
+  function status(t,bad){const e=document.getElementById("sync-st");if(!e)return;e.textContent=t||"";e.style.color=bad?"var(--bad)":"var(--mu)";e.classList.toggle("hide",!cfg)}
   const bc=("BroadcastChannel" in window)?new BroadcastChannel("tienda_celulares"):null;
   const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   const clone=v=>v===undefined?v:(typeof structuredClone==="function"?structuredClone(v):JSON.parse(JSON.stringify(v)));
@@ -142,8 +151,13 @@ td.n,th.n{text-align:right}
   const store=n=>idb.transaction(n,"readwrite").objectStore(n);
   function persist(path,data){if(!idb)return;try{const s=store("docs");data===null?s.delete(path):s.put(data,path)}catch(e){window.__STORE_ERR=true}}
   function notify(path){subs.slice().forEach(s=>{if(s.doc?s.path===path:(path.startsWith(s.col+"/")&&path.indexOf("/",s.col.length+1)<0))s.fire()})}
-  function put(path,data,remote){if(data===null)delete mem[path];else mem[path]=data;if(!remote){persist(path,data);if(bc)bc.postMessage({path,data})}notify(path)}
-  if(bc)bc.onmessage=e=>{const m=e.data||{};if(m.path)put(m.path,m.data,true);else if(m.aid){blobs[m.aid]=m.blob;delete urls[m.aid]}else if(m.adel){delete blobs[m.adel];delete urls[m.adel]}};
+  /* mode: undefined = cambio local | "bc" = viene de otra pestaña | "sync" = viene de Google Sheets */
+  function put(path,data,mode){
+    if(data===null)delete mem[path];else mem[path]=data;
+    if(mode!=="bc")persist(path,data);
+    if(!mode){if(bc)bc.postMessage({path,data});if(cfg){queue=queue.filter(o=>o.path!==path);queue.push({path,data});saveQ();kick()}}
+    notify(path)}
+  if(bc)bc.onmessage=e=>{const m=e.data||{};if(m.path)put(m.path,m.data,"bc");else if(m.aid){blobs[m.aid]=m.blob;delete urls[m.aid]}else if(m.adel){delete blobs[m.adel];delete urls[m.adel]}};
   const snap=col=>({docs:Object.keys(mem).filter(k=>k.startsWith(col+"/")&&k.indexOf("/",col.length+1)<0).map(k=>({id:k.slice(col.length+1),data:()=>clone(mem[k])}))});
   function listen(sub,cb,eb){sub.fire=()=>{try{cb(sub.doc?{exists:sub.path in mem,id:sub.path.split("/").pop(),data:()=>clone(mem[sub.path])}:snap(sub.col))}catch(e){if(eb)eb(e);else console.error(e)}};subs.push(sub);Promise.resolve().then(sub.fire);return()=>{subs=subs.filter(x=>x!==sub)}}
   const docRef=path=>({path,
@@ -155,24 +169,73 @@ td.n,th.n{text-align:right}
   const db={collection:col=>({add:async d=>{const id=nid();put(col+"/"+id,clone(d));return{id}},doc:id=>docRef(col+"/"+id),onSnapshot:(cb,eb)=>listen({col},cb,eb)}),doc:docRef};
   const user={id:async()=>"local",isOwner:async()=>true,canEdit:async()=>true,me:async()=>({name:""})};
   const assets={
-    upload:async b=>{const id=nid();blobs[id]=b;if(idb)try{store("assets").put(b,id)}catch(e){window.__STORE_ERR=true}if(bc)bc.postMessage({aid:id,blob:b});return{id}},
-    delete:async id=>{delete blobs[id];delete urls[id];if(idb)try{store("assets").delete(id)}catch(e){}if(bc)bc.postMessage({adel:id})}};
+    upload:async b=>{const id=nid();blobs[id]=b;if(idb)try{store("assets").put(b,id)}catch(e){window.__STORE_ERR=true}if(bc)bc.postMessage({aid:id,blob:b});if(cfg){aq.push({id});saveQ();kick()}return{id}},
+    delete:async id=>{delete blobs[id];delete urls[id];if(idb)try{store("assets").delete(id)}catch(e){}if(bc)bc.postMessage({adel:id});if(cfg){aq.push({id,del:true});saveQ();kick()}}};
   const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return{status:"saved"}}};
   function seed(){
     if(mem["meta/seed"])return;
     const items=[],map={};SEED.forEach(([a,b,c])=>{const ma=a.toUpperCase(),mo=b.trim().toUpperCase(),k=ma+"|"+mo;items.push({k,marca:ma,modelo:mo,minimo:c+50});map[k]=c});
     put("catalogo/pantallas",{items});put("costos_pan/lista",{map});put("meta/seed",{v:1})}
+
+  /* ---------- sincronización con Google Sheets (Apps Script) ---------- */
+  async function fetchT(u,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{return await fetch(u,Object.assign({signal:c.signal},o||{}))}finally{clearTimeout(t)}}
+  async function readJ(r){let j;try{j=await r.json()}catch(e){throw new Error("Respuesta no válida: revisa que la implementación sea para «Cualquier persona»")}if(j&&j.error)throw new Error(j.error==="token"?"La clave (token) es incorrecta":j.error);return j}
+  const getJ=async(action,extra)=>readJ(await fetchT(cfg.url+"?action="+action+"&token="+encodeURIComponent(cfg.token)+(extra||"")));
+  const postJ=async body=>readJ(await fetchT(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({token:cfg.token},body))},40000));
+  const toB64=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(",")[1]||"");f.onerror=rej;f.readAsDataURL(b)});
+  function kick(){clearTimeout(kt);kt=setTimeout(()=>{tick()},400)}
+  async function flush(){
+    if(!cfg||busy)return;busy=true;
+    try{
+      while(queue.length){const batch=queue.slice(0,25);await postJ({action:"write",ops:batch});const sent=new Set(batch);queue=queue.filter(o=>!sent.has(o));saveQ()}
+      while(aq.length){const a=aq[0];if(a.del)await postJ({action:"asset_del",id:a.id});else{const b=blobs[a.id];if(b)await postJ({action:"asset",id:a.id,mime:b.type||"image/jpeg",b64:await toB64(b)})}aq.shift();saveQ()}
+    }finally{busy=false}}
+  async function pull(force){
+    if(!cfg)return;
+    const first=cursor===0;
+    if(!force&&!first){const v=await getJ("ver");if(v.ver===lastVer)return}
+    const j=await getJ("changes","&since="+cursor);
+    const pend=new Set(queue.map(o=>o.path)),seen=new Set();
+    j.docs.forEach(d=>{seen.add(d.path);if(!pend.has(d.path))put(d.path,d.deleted?null:d.data,"sync")});
+    if(first){Object.keys(mem).forEach(p=>{if(!seen.has(p)&&!pend.has(p))queue.push({path:p,data:mem[p]})});Object.keys(blobs).forEach(id=>{if(!aq.some(a=>a.id===id))aq.push({id})});saveQ()}
+    cursor=j.ver;lastVer=j.ver;try{LS.setItem("tienda_cursor",String(cursor))}catch(e){}
+    pulledOK=true;
+    if(window.SYNC_FAIL){window.SYNC_FAIL=false;if(window.render)window.render()}
+    if(first&&(queue.length||aq.length))kick();
+    return j}
+  async function tick(){
+    if(!cfg||ticking)return;ticking=true;
+    try{await flush();await pull();status("☁ Sincronizado "+hhmm())}
+    catch(e){status("☁ Sin conexión"+((queue.length+aq.length)?" ("+(queue.length+aq.length)+" pendientes)":""),true);if(!pulledOK)window.SYNC_FAIL=true}
+    finally{ticking=false}}
+  setInterval(()=>{if(!document.hidden)tick()},10000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+  window.addEventListener("online",()=>tick());
+  async function connect(url,token){
+    let j;try{j=await readJ(await fetchT(url+"?action=ping&token="+encodeURIComponent(token),{},15000))}catch(e){throw new Error(e.name==="AbortError"?"No hubo respuesta (revisa la URL)":e.message)}
+    cfg={url,token};LS.setItem("tienda_sheets",JSON.stringify(cfg));cursor=0;lastVer=-1;LS.setItem("tienda_cursor","0");pulledOK=false;
+    try{await pull(true);await flush();status("☁ Sincronizado "+hhmm())}catch(e){status("☁ Sin conexión",true);throw e}}
+  function disconnect(){cfg=null;try{LS.removeItem("tienda_sheets")}catch(e){}status("")}
+  function fetchAsset(id){
+    if(!cfg||blobs[id]||fetching[id]||(failed[id]&&Date.now()-failed[id]<60000))return Promise.resolve();
+    return fetching[id]=getJ("asset","&id="+encodeURIComponent(id)).then(j=>{const bin=atob(j.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const b=new Blob([u],{type:j.mime});blobs[id]=b;delete urls[id];if(idb)try{store("assets").put(b,id)}catch(e){}if(window.render)window.render()}).catch(()=>{failed[id]=Date.now()}).finally(()=>{delete fetching[id]})}
+
   const ready=(async()=>{
     try{idb=await open();mem=await readAll("docs");blobs=await readAll("assets")}catch(e){idb=null;window.__STORE_ERR=true}
-    seed();
-    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})();
+    if(cfg){status("☁ Conectando…");try{await pull(true);status("☁ Sincronizado "+hhmm())}catch(e){window.SYNC_FAIL=true;status("☁ Sin conexión",true)}}
+    if(!cfg||pulledOK)seed();
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    setTimeout(()=>{if(cfg)kick()},1500)})();
+
   async function exportAll(){const as={};for(const id of Object.keys(blobs))as[id]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blobs[id])});return JSON.stringify({v:1,fecha:new Date().toISOString(),docs:mem,assets:as})}
   async function importAll(txt){const o=JSON.parse(txt);if(!o||typeof o.docs!=="object")throw new Error("archivo no válido");
-    for(const [id,url] of Object.entries(o.assets||{})){const b=await (await fetch(url)).blob();blobs[id]=b;delete urls[id];if(idb)try{store("assets").put(b,id)}catch(e){}}
+    for(const [id,url] of Object.entries(o.assets||{})){const b=await (await fetch(url)).blob();blobs[id]=b;delete urls[id];if(idb)try{store("assets").put(b,id)}catch(e){}if(cfg)aq.push({id})}
     for(const [p,d] of Object.entries(o.docs))put(p,d)}
   window.claude={use:async n=>{await ready;return({db,user,assets,downloads})[n]||null}};
-  window.ASSET=id=>{if(!id)return"";if(urls[id])return urls[id];const b=blobs[id];return b?(urls[id]=URL.createObjectURL(b)):""};
+  window.ASSET=id=>{if(!id)return"";if(urls[id])return urls[id];const b=blobs[id];if(b)return(urls[id]=URL.createObjectURL(b));fetchAsset(id);return""};
+  window.ASSETP=async id=>{if(!id)return"";if(!blobs[id])await fetchAsset(id);return window.ASSET(id)};
   window.TIENDA_BK={exportAll,importAll};
+  window.TIENDA_SYNC={config:()=>cfg,connect,disconnect,now:tick,code:()=>cfg?btoa(unescape(encodeURIComponent(JSON.stringify({u:cfg.url,t:cfg.token})))):""};
 })();
 </script>
 <script>
@@ -299,7 +362,7 @@ const qrSync=f=>{const b=f.querySelector(".qrb");if(b)b.classList.toggle("hide",
 document.addEventListener("input",e=>{if(e.target.form&&e.target.form.qr)qrSync(e.target.form)});
 document.addEventListener("reset",e=>setTimeout(()=>{if(e.target.qr)qrSync(e.target)}));
 async function qrCard(amount,concept){
-  const img=new Image();img.src=ASSET(S.qr);await img.decode();
+  const img=new Image();img.src=await ASSETP(S.qr);await img.decode();
   const W=640,pad=30,qs=W-pad*2,qh=Math.round(qs*img.height/img.width),H=pad+80+qh+110,c=$("qrc");c.width=W;c.height=H;const x=c.getContext("2d");
   x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#111";x.textAlign="center";
   x.font="bold 30px Arial";x.fillText(NEG,W/2,pad+30);x.font="20px Arial";x.fillText("Escanea para pagar por QR",W/2,pad+62);
@@ -328,9 +391,9 @@ function setOP(o){OP=o||null;ADMIN=!!(OP&&OP.admin);ME=OP?OP.nombre:"";const v=$
 function lockUI(){
   if(!OP&&OPSL&&CLV){try{const t=(sessionStorage.getItem("tu")||"").split("|"),o=S.ops.find(x=>x.id===t[0]&&x.activo!==false);if(o&&S.claves[o.id]&&S.claves[o.id].hash===t[1]&&!(o.admin&&!CAN_EDIT))setOP(o)}catch(e){}}
   const show=!!db&&!OP;$("lock").classList.toggle("hide",!show);if(!show)return;
-  const ready=OPSL&&CLV,setup=ready&&!S.ops.length,mode=setup?"setup":LPEND?"set":"login",blocked=!ready||(setup&&!CAN_EDIT);
-  $("lock-msg").textContent=!ready?"Cargando…":setup?(CAN_EDIT?"Primera vez: crea el usuario administrador":"El sistema aún no está configurado. El dueño debe abrir la aplicación para crear el administrador."):LPEND?"Hola "+LPEND.nombre+": crea tu contraseña":"Ingresa con tu usuario y contraseña";
-  $("lock-n").classList.toggle("hide",mode!=="setup"||blocked);$("lock-u").classList.toggle("hide",mode==="set"||!ready);
+  const ready=OPSL&&CLV,nosync=!!window.SYNC_FAIL&&!S.ops.length,setup=ready&&!S.ops.length&&!nosync,mode=setup?"setup":LPEND?"set":"login",blocked=!ready||nosync||(setup&&!CAN_EDIT);
+  $("lock-msg").textContent=!ready?"Cargando…":nosync?"No se pudo leer Google Sheets. Revisa internet o toca «Conectar con Google Sheets» e inténtalo de nuevo.":setup?(CAN_EDIT?"Primera vez: crea el usuario administrador":"El sistema aún no está configurado. El dueño debe abrir la aplicación para crear el administrador."):LPEND?"Hola "+LPEND.nombre+": crea tu contraseña":"Ingresa con tu usuario y contraseña";
+  $("lock-n").classList.toggle("hide",mode!=="setup"||blocked);$("lock-u").classList.toggle("hide",mode==="set"||!ready||nosync);
   $("lock-pw").classList.toggle("hide",blocked);$("lock-pw2").classList.toggle("hide",mode==="login"||blocked);
   $("lock-go").classList.toggle("hide",blocked);$("lock-go").textContent=mode==="login"?"Entrar":"Crear contraseña"}
 async function hp(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]),b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:100000,hash:"SHA-256"},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -576,6 +639,22 @@ $("rprt").onclick=()=>window.print();
 $("bk-dl").onclick=async()=>{try{const t=await TIENDA_BK.exportAll(),b=new Blob([t],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="respaldo-tienda-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);flash("Respaldo descargado")}catch(e){flash("No se pudo crear el respaldo")}};
 $("bk-up").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await TIENDA_BK.importAll(await f.text());flash("Respaldo restaurado")}catch(x){flash("Archivo de respaldo no válido")}e.target.value=""};
 if(window.__STORE_ERR)setTimeout(()=>setLive("⚠ Este navegador no permite guardar datos (modo privado)"),1500);
+
+const SY=window.TIENDA_SYNC;
+function syOpen(){const c=SY.config();$("sy-url").value=c?c.url:"";$("sy-token").value=c?c.token:"";$("sy-code").value="";$("sy-msg").textContent=c?"Conectado.":"No conectado: los datos solo se guardan en este equipo.";$("symodal").classList.remove("hide")}
+$("sync-open").onclick=e=>{e.preventDefault();syOpen()};
+$("sync-open2").onclick=syOpen;
+$("sy-cn").onclick=()=>$("symodal").classList.add("hide");
+$("sy-go").onclick=async()=>{
+  let url=$("sy-url").value.trim(),token=$("sy-token").value.trim();const code=$("sy-code").value.trim(),msg=$("sy-msg");
+  if(code){try{const o=JSON.parse(decodeURIComponent(escape(atob(code))));url=o.u;token=o.t}catch(e){msg.textContent="El código no es válido";return}}
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){msg.textContent="La URL debe empezar con https://script.google.com y terminar en /exec";return}
+  if(!token){msg.textContent="Escribe la clave (TOKEN)";return}
+  msg.textContent="Conectando…";$("sy-go").disabled=true;
+  try{await SY.connect(url,token);msg.textContent="¡Conectado y sincronizado!";render()}catch(e){msg.textContent="No se pudo conectar: "+e.message}finally{$("sy-go").disabled=false}};
+$("sy-copy").onclick=async()=>{const c=SY.code();if(!c){$("sy-msg").textContent="Primero conecta";return}try{await navigator.clipboard.writeText(c);$("sy-msg").textContent="Código copiado. Pégalo en el otro equipo."}catch(e){$("sy-msg").textContent="No se pudo copiar"}};
+$("sy-off").onclick=()=>{SY.disconnect();$("sy-msg").textContent="Desconectado: los datos quedan guardados en este equipo."};
+$("sy-now").onclick=async()=>{flash("Sincronizando…");await SY.now()};
 </script>
 </body>
 </html>
