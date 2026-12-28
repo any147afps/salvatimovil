@@ -111,6 +111,7 @@ td.n,th.n{text-align:right}
 </main>
 <div id="lock" class="hide" style="position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="width:100%;max-width:340px;text-align:center"><h2 style="margin:0 0 8px">📱 Tienda de Celulares</h2><p class="msg" id="lock-msg"></p><input id="lock-n" class="hide" placeholder="Nombre completo" style="margin-bottom:8px"><input id="lock-u" placeholder="Usuario" autocomplete="username" autocapitalize="none" style="margin-bottom:8px"><input id="lock-pw" type="password" placeholder="Contraseña" autocomplete="current-password"><input id="lock-pw2" class="hide" type="password" placeholder="Repite la contraseña" autocomplete="new-password" style="margin-top:8px"><div class="macts"><button class="btn" id="lock-go">Entrar</button></div><p class="msg" id="lock-err" style="color:var(--bad)"></p><p class="msg" style="padding:4px"><a href="#" id="sync-open" style="color:var(--ac)">☁ Conectar con Google Sheets</a></p></div></div>
 <div id="omodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:420px"><b>Cerrar sesión</b><pre id="orep" style="white-space:pre-wrap;font:12px/1.4 monospace;max-height:40vh;overflow:auto;margin:8px 0"></pre><div class="macts" style="flex-wrap:wrap"><a class="btn" id="owa" target="_blank" rel="noopener" style="text-decoration:none">Enviar reporte por WhatsApp</a><button class="btn" id="ocopy" style="background:var(--mu)">Copiar</button><button class="btn" id="ook" style="background:var(--bad)">Cerrar sesión</button><button class="btn" id="ocan" style="background:var(--mu)">Cancelar</button></div><p class="msg" id="onum"></p></div></div>
+<div id="tkmodal" class="hide" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;z-index:120"><div class="card" style="width:100%;max-width:340px;text-align:center"><h2 style="margin:0 0 8px">📱 Tienda de Celulares</h2><p class="msg">Este equipo aún no está conectado. Escribe la clave de conexión (token) para continuar.</p><input id="tk-token" type="password" placeholder="Clave de conexión" autocapitalize="none" autocomplete="off"><div class="macts"><button class="btn" id="tk-go">Conectar</button></div><p class="msg" id="tk-msg" style="color:var(--bad)"></p></div></div>
 <div id="symodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:110"><div class="card" style="width:100%;max-width:420px;max-height:92vh;overflow:auto"><b>Conexión con Google Sheets</b><p class="msg" style="padding:6px 0">Pega la URL de tu aplicación web (termina en /exec) y la clave (TOKEN) que escribiste en el script.</p><input id="sy-url" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="none" style="margin-bottom:6px"><input id="sy-token" placeholder="Clave (TOKEN)" autocapitalize="none" style="margin-bottom:6px"><input id="sy-code" placeholder="…o pega aquí un código de conexión" autocapitalize="none"><p class="msg" id="sy-msg" style="padding:8px 0"></p><div class="macts" style="flex-wrap:wrap"><button class="btn" id="sy-go">Conectar</button><button class="btn" id="sy-copy" style="background:var(--ok)">Copiar código</button><button class="btn" id="sy-off" style="background:var(--bad)">Desconectar</button><button class="btn" id="sy-cn" style="background:var(--mu)">Cerrar</button></div></div></div>
 <div id="tmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:380px"><b id="t-t"></b><p class="msg" id="t-net" style="padding:8px 0"></p><small>Porcentaje de pago (%)</small><input id="t-pct" type="number" min="0" max="100" step="any"><small>Descuento en Bs (opcional)</small><input id="t-desc" type="number" min="0" step="any"><small>Nota (opcional)</small><input id="t-nota"><div class="macts" style="flex-wrap:wrap"><button class="btn" id="t-pay">Registrar pago</button><button class="btn" id="t-sv" style="background:var(--ok)">Solo guardar %</button><button class="btn" id="t-cn" style="background:var(--mu)">Cancelar</button></div></div></div>
 <div id="emodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:55"><div class="card" style="width:100%;max-width:380px;max-height:90vh;overflow:auto"><b>Cobrar y entregar equipo</b><p class="msg" id="dlv-i" style="padding:6px 0"></p>
@@ -139,10 +140,12 @@ td.n,th.n{text-align:right}
   const LS=window.localStorage;
   let idb=null,mem={},blobs={},urls={},subs=[],cfg=null,cursor=0,lastVer=-1,queue=[],aq=[],busy=false,ticking=false,kt=null,pulledOK=false;
   const failed={},fetching={};
-  try{cfg=JSON.parse(LS.getItem("tienda_sheets")||"null");cursor=Number(LS.getItem("tienda_cursor")||0);queue=JSON.parse(LS.getItem("tienda_queue")||"[]");aq=JSON.parse(LS.getItem("tienda_aq")||"[]")}catch(e){}
+  /* La URL del script va fija; la clave (token) se pide una sola vez en cada equipo nuevo */
+  const DEFAULT_URL="https://script.google.com/macros/s/AKfycbwJ4z0ucYTkOFdJSPkmyS1N-o-GqfUYBVl94LcsDjUqVpIGfChNjpc5iajjRRKZ1_mC/exec";
+  try{const sv=LS.getItem("tienda_sheets");cfg=sv?JSON.parse(sv):null;cursor=Number(LS.getItem("tienda_cursor")||0);queue=JSON.parse(LS.getItem("tienda_queue")||"[]");aq=JSON.parse(LS.getItem("tienda_aq")||"[]")}catch(e){}
   const saveQ=()=>{try{LS.setItem("tienda_queue",JSON.stringify(queue));LS.setItem("tienda_aq",JSON.stringify(aq))}catch(e){}};
   const hhmm=()=>new Date().toTimeString().slice(0,5);
-  function status(t,bad){const e=document.getElementById("sync-st");if(!e)return;e.textContent=t||"";e.style.color=bad?"var(--bad)":"var(--mu)";e.classList.toggle("hide",!cfg)}
+  function status(t,bad){const l=document.getElementById("sync-open");if(l&&l.parentNode)l.parentNode.classList.toggle("hide",!!cfg);const e=document.getElementById("sync-st");if(!e)return;e.textContent=t||"";e.style.color=bad?"var(--bad)":"var(--mu)";e.classList.toggle("hide",!cfg)}
   const bc=("BroadcastChannel" in window)?new BroadcastChannel("tienda_celulares"):null;
   const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   const clone=v=>v===undefined?v:(typeof structuredClone==="function"?structuredClone(v):JSON.parse(JSON.stringify(v)));
@@ -213,7 +216,7 @@ td.n,th.n{text-align:right}
   window.addEventListener("online",()=>tick());
   async function connect(url,token){
     let j;try{j=await readJ(await fetchT(url+"?action=ping&token="+encodeURIComponent(token),{},15000))}catch(e){throw new Error(e.name==="AbortError"?"No hubo respuesta (revisa la URL)":e.message)}
-    cfg={url,token};LS.setItem("tienda_sheets",JSON.stringify(cfg));cursor=0;lastVer=-1;LS.setItem("tienda_cursor","0");pulledOK=false;
+    cfg={url,token};LS.setItem("tienda_sheets",JSON.stringify(cfg));try{LS.removeItem("tienda_sheets_off")}catch(e){}cursor=0;lastVer=-1;LS.setItem("tienda_cursor","0");pulledOK=false;
     try{await pull(true);await flush();status("☁ Sincronizado "+hhmm())}catch(e){status("☁ Sin conexión",true);throw e}}
   function disconnect(){cfg=null;try{LS.removeItem("tienda_sheets")}catch(e){}status("")}
   function fetchAsset(id){
@@ -235,7 +238,7 @@ td.n,th.n{text-align:right}
   window.ASSET=id=>{if(!id)return"";if(urls[id])return urls[id];const b=blobs[id];if(b)return(urls[id]=URL.createObjectURL(b));fetchAsset(id);return""};
   window.ASSETP=async id=>{if(!id)return"";if(!blobs[id])await fetchAsset(id);return window.ASSET(id)};
   window.TIENDA_BK={exportAll,importAll};
-  window.TIENDA_SYNC={config:()=>cfg,connect,disconnect,now:tick,code:()=>cfg?btoa(unescape(encodeURIComponent(JSON.stringify({u:cfg.url,t:cfg.token})))):""};
+  window.TIENDA_SYNC={config:()=>cfg,connect,disconnect,now:tick,defaultUrl:DEFAULT_URL,needToken:()=>!cfg,connectToken:t=>connect(DEFAULT_URL,t),code:()=>cfg?btoa(unescape(encodeURIComponent(JSON.stringify({u:cfg.url,t:cfg.token})))):""};
 })();
 </script>
 <script>
@@ -641,10 +644,14 @@ $("bk-up").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await T
 if(window.__STORE_ERR)setTimeout(()=>setLive("⚠ Este navegador no permite guardar datos (modo privado)"),1500);
 
 const SY=window.TIENDA_SYNC;
-function syOpen(){const c=SY.config();$("sy-url").value=c?c.url:"";$("sy-token").value=c?c.token:"";$("sy-code").value="";$("sy-msg").textContent=c?"Conectado.":"No conectado: los datos solo se guardan en este equipo.";$("symodal").classList.remove("hide")}
+function syOpen(){const c=SY.config();$("sy-url").value=c?c.url:SY.defaultUrl;$("sy-token").value=c?c.token:"";$("sy-code").value="";$("sy-msg").textContent=c?"Conectado.":"No conectado: los datos solo se guardan en este equipo.";$("symodal").classList.remove("hide")}
 $("sync-open").onclick=e=>{e.preventDefault();syOpen()};
 $("sync-open2").onclick=syOpen;
 $("sy-cn").onclick=()=>$("symodal").classList.add("hide");
+if(SY.needToken())$("tkmodal").classList.remove("hide");
+$("tk-go").onclick=async()=>{const t=$("tk-token").value.trim(),m=$("tk-msg");if(!t){m.textContent="Escribe la clave";return}m.style.color="var(--mu)";m.textContent="Conectando…";$("tk-go").disabled=true;
+  try{await SY.connectToken(t);$("tkmodal").classList.add("hide");$("tk-token").value="";render()}catch(e){m.style.color="var(--bad)";m.textContent="No se pudo conectar: "+e.message}finally{$("tk-go").disabled=false}};
+$("tk-token").addEventListener("keydown",e=>{if(e.key==="Enter")$("tk-go").click()});
 $("sy-go").onclick=async()=>{
   let url=$("sy-url").value.trim(),token=$("sy-token").value.trim();const code=$("sy-code").value.trim(),msg=$("sy-msg");
   if(code){try{const o=JSON.parse(decodeURIComponent(escape(atob(code))));url=o.u;token=o.t}catch(e){msg.textContent="El código no es válido";return}}
@@ -653,7 +660,7 @@ $("sy-go").onclick=async()=>{
   msg.textContent="Conectando…";$("sy-go").disabled=true;
   try{await SY.connect(url,token);msg.textContent="¡Conectado y sincronizado!";render()}catch(e){msg.textContent="No se pudo conectar: "+e.message}finally{$("sy-go").disabled=false}};
 $("sy-copy").onclick=async()=>{const c=SY.code();if(!c){$("sy-msg").textContent="Primero conecta";return}try{await navigator.clipboard.writeText(c);$("sy-msg").textContent="Código copiado. Pégalo en el otro equipo."}catch(e){$("sy-msg").textContent="No se pudo copiar"}};
-$("sy-off").onclick=()=>{SY.disconnect();$("sy-msg").textContent="Desconectado: los datos quedan guardados en este equipo."};
+$("sy-off").onclick=()=>{SY.disconnect();$("sy-msg").textContent="Desconectado. Al volver a abrir la página se pedirá la clave de conexión."};
 $("sy-now").onclick=async()=>{flash("Sincronizando…");await SY.now()};
 </script>
 </body>
