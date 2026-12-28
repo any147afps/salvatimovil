@@ -30,7 +30,7 @@ input:required,select:required,.req{border-color:var(--bad)!important;border-wid
 input:required::placeholder,.req::placeholder{color:var(--bad);opacity:.85}
 .mc{display:grid;gap:6px;align-content:start}
 .btn{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:9px;cursor:pointer;font:inherit}
-.x,.rc,.ab,.qt,.pwb,.ope,.qe,.ce{background:none;border:0;cursor:pointer;font-size:16px}.x{color:var(--bad)}
+.x,.rc,.ab,.qt,.pe,.pwb,.ope,.qe,.ce{background:none;border:0;cursor:pointer;font-size:16px}.x{color:var(--bad)}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:640px}
 th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
@@ -64,7 +64,7 @@ td.n,th.n{text-align:right}
 <form id="f-ven"><input name="fecha" type="text" readonly title="La fecha es automática" style="opacity:.8"><input name="vendedor" placeholder="Vendedor" readonly title="Es el usuario con el que entraste" style="opacity:.8"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><input name="ci" placeholder="Carnet de identidad (CI)" autocomplete="off"><select name="pid" required></select><input name="cantidad" type="number" min="1" step="1" value="1" required><input name="precio" type="number" min="0" step="any" placeholder="Precio unitario" required><input name="descuento" class="dsc hide" type="number" min="0" step="any" placeholder="Descuento (Bs)"><input name="total" type="number" placeholder="Total" readonly><input name="efectivo" type="number" min="0" step="any" placeholder="Efectivo" disabled><input name="qr" type="number" min="0" step="any" placeholder="QR" disabled><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><button class="btn">Agregar venta</button></form>
 <div class="wrap" id="t-ven"></div></section>
 <section id="v-prod" class="hide">
-<form id="f-prod"><input name="categoria" placeholder="Categoría (escribe o elige)" list="cats" autocomplete="off" required><input name="codigo" placeholder="Código" autocomplete="off" required><input name="marca" placeholder="Marca (escribe o elige)" list="brands" autocomplete="off" required><input name="precio" type="number" min="0" step="any" placeholder="Precio de venta" required><input class="adm" name="costo" type="number" min="0" step="any" placeholder="Costo (solo admin)"><input name="stock" type="number" min="0" step="1" placeholder="Stock actual" required><input name="minimo" type="number" min="0" step="1" placeholder="Stock mínimo" required><button class="btn">Agregar producto</button></form><datalist id="cats"></datalist>
+<form id="f-prod"><input name="categoria" placeholder="Categoría (escribe o elige)" list="cats" autocomplete="off" required><input name="codigo" placeholder="Código" autocomplete="off" required><input name="barras" placeholder="Código de barras (opcional)" autocomplete="off"><input name="marca" placeholder="Marca (escribe o elige)" list="pbrands" autocomplete="off" required><input name="precio" type="number" min="0" step="any" placeholder="Precio de venta" required><input class="adm" name="costo" type="number" min="0" step="any" placeholder="Costo (solo admin)"><input name="stock" type="number" min="0" step="1" placeholder="Stock actual" required><input name="minimo" type="number" min="0" step="1" placeholder="Stock mínimo" required><button class="btn">Agregar producto</button></form><datalist id="cats"></datalist><datalist id="pbrands"></datalist>
 <div class="wrap" id="t-prod"></div></section>
 <section id="v-ent" class="hide">
 <form id="f-ent"><input name="fecha" type="date" required><input name="promotor" placeholder="Promotor" required><select name="pid" required></select><input name="cantidad" type="number" min="1" step="1" placeholder="Cantidad entregada" required><button class="btn">Registrar entrega</button></form>
@@ -87,13 +87,13 @@ td.n,th.n{text-align:right}
 <h3>Anulados</h3><div class="wrap" id="rpt-anu"></div>
 <p class="msg" style="padding-left:0">Para PDF o papel usa el botón Imprimir.</p></section>
 <section id="v-cot" class="hide">
-<form id="f-cot"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><input name="marca" placeholder="Marca" list="brands" autocomplete="off" required><input name="modelo" placeholder="Modelo (escribe para buscar)" list="mods" autocomplete="off" required><input name="servicio" value="CAMBIO DE PANTALLA" list="reps" autocomplete="off" required><input name="precio" type="number" min="0" step="any" placeholder="Precio" required><input name="nota" placeholder="Nota (calidad, garantía…)"><button class="btn">Generar cotización</button></form>
+<form id="f-cot"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><input name="marca" placeholder="Marca" list="brands" autocomplete="off" required><input name="modelo" placeholder="Modelo (escribe para buscar)" list="mods" autocomplete="off" required><input name="servicio" value="CAMBIO DE PANTALLA" list="reps" autocomplete="off" required><input class="adm" name="ganancia" type="number" step="any" placeholder="Ganancia (Bs)"><input name="precio" type="number" min="0" step="any" placeholder="Precio" required><input name="nota" placeholder="Nota (calidad, garantía…)"><button class="btn">Generar cotización</button></form>
 <datalist id="brands"></datalist><datalist id="mods"></datalist>
 <h3>Cotizaciones recientes</h3><div class="wrap" id="t-cot"></div>
-<div class="adm"><h3>Lista de pantallas (costo técnico + Bs 50 de ganancia mínima)</h3>
-<form id="f-cat"><input name="marca" placeholder="Marca" list="brands" autocomplete="off" required><input name="modelo" placeholder="Modelo" required><input name="precio" type="number" min="0" step="any" placeholder="Costo (precio técnico)" required><button class="btn">Agregar a la lista</button></form>
+<div class="adm"><h3>Lista de pantallas (precio mínimo = costo técnico + ganancia)</h3>
+<form id="f-cat"><input name="marca" placeholder="Marca" list="brands" autocomplete="off" required><input name="modelo" placeholder="Modelo" required><input name="precio" type="number" min="0" step="any" placeholder="Costo (precio técnico)" required><input name="ganancia" type="number" min="0" step="any" value="50" placeholder="Ganancia (Bs)" title="Ganancia en Bs" required><button class="btn">Agregar a la lista</button></form>
 <form id="f-imp" style="grid-template-columns:1fr"><textarea name="txt" rows="5" placeholder="Pega aquí tu lista: MARCA;MODELO;COSTO (una por línea, o cópiala desde Excel)" required></textarea><button class="btn">Importar lista</button></form>
-<div class="wrap" id="t-cat"></div></div>
+<input id="cat-q" type="search" placeholder="🔍 Buscar por modelo, marca o número de pantalla" autocomplete="off" style="margin-bottom:8px"><div class="wrap" id="t-cat"></div></div>
 </section>
 <section id="v-caj" class="hide">
 <div class="wrap" id="t-caj"></div>
@@ -114,8 +114,10 @@ td.n,th.n{text-align:right}
 <div id="tkmodal" class="hide" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;z-index:120"><div class="card" style="width:100%;max-width:340px;text-align:center"><h2 style="margin:0 0 8px">📱 Tienda de Celulares</h2><p class="msg">Este equipo aún no está conectado. Escribe la clave de conexión (token) para continuar.</p><input id="tk-token" type="password" placeholder="Clave de conexión" autocapitalize="none" autocomplete="off"><div class="macts"><button class="btn" id="tk-go">Conectar</button></div><p class="msg" id="tk-msg" style="color:var(--bad)"></p></div></div>
 <div id="symodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:110"><div class="card" style="width:100%;max-width:420px;max-height:92vh;overflow:auto"><b>Conexión con Google Sheets</b><p class="msg" style="padding:6px 0">Pega la URL de tu aplicación web (termina en /exec) y la clave (TOKEN) que escribiste en el script.</p><input id="sy-url" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="none" style="margin-bottom:6px"><input id="sy-token" placeholder="Clave (TOKEN)" autocapitalize="none" style="margin-bottom:6px"><input id="sy-code" placeholder="…o pega aquí un código de conexión" autocapitalize="none"><p class="msg" id="sy-msg" style="padding:8px 0"></p><div class="macts" style="flex-wrap:wrap"><button class="btn" id="sy-go">Conectar</button><button class="btn" id="sy-copy" style="background:var(--ok)">Copiar código</button><button class="btn" id="sy-off" style="background:var(--bad)">Desconectar</button><button class="btn" id="sy-cn" style="background:var(--mu)">Cerrar</button></div></div></div>
 <div id="qemodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:380px;max-height:92vh;overflow:auto"><b>Editar cotización</b>
-<small>Cliente</small><input id="qe-cliente" list="clis" autocomplete="off"><small>Teléfono</small><input id="qe-tel"><small>Marca</small><input id="qe-marca" list="brands" autocomplete="off"><small>Modelo</small><input id="qe-modelo" autocomplete="off"><small>Servicio</small><input id="qe-servicio" list="reps" autocomplete="off"><small>Precio (Bs)</small><input id="qe-precio" type="number" min="0" step="any"><small>Nota</small><input id="qe-nota"><div class="macts" style="flex-wrap:wrap"><button class="btn" id="qe-ok">Guardar cambios</button><button class="btn" id="qe-cn" style="background:var(--mu)">Cancelar</button></div></div></div>
-<div id="cemodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:360px"><b>Editar pantalla de la lista</b><small>Marca</small><input id="ce-marca" list="brands" autocomplete="off"><small>Modelo</small><input id="ce-modelo" autocomplete="off"><small>Costo técnico (Bs)</small><input id="ce-costo" type="number" min="0" step="any"><p class="msg" id="ce-min" style="padding:6px 0"></p><div class="macts"><button class="btn" id="ce-ok">Guardar</button><button class="btn" id="ce-cn" style="background:var(--mu)">Cancelar</button></div></div></div>
+<small>Cliente</small><input id="qe-cliente" list="clis" autocomplete="off"><small>Teléfono</small><input id="qe-tel"><small>Marca</small><input id="qe-marca" list="brands" autocomplete="off"><small>Modelo</small><input id="qe-modelo" autocomplete="off"><small>Servicio</small><input id="qe-servicio" list="reps" autocomplete="off"><small class="adm">Ganancia (Bs)</small><input class="adm" id="qe-gan" type="number" step="any"><small>Precio (Bs)</small><input id="qe-precio" type="number" min="0" step="any"><small>Nota</small><input id="qe-nota"><div class="macts" style="flex-wrap:wrap"><button class="btn" id="qe-ok">Guardar cambios</button><button class="btn" id="qe-cn" style="background:var(--mu)">Cancelar</button></div></div></div>
+<div id="pemodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:360px;max-height:92vh;overflow:auto"><b>Editar producto</b><small>Categoría</small><input id="pe-categoria" list="cats" autocomplete="off"><small>Código</small><input id="pe-codigo" autocomplete="off"><small>Código de barras (opcional)</small><input id="pe-barras" autocomplete="off"><small>Marca</small><input id="pe-marca" list="pbrands" autocomplete="off"><small>Precio de venta</small><input id="pe-precio" type="number" min="0" step="any"><small class="adm">Costo</small><input class="adm" id="pe-costo" type="number" min="0" step="any"><small>Stock mínimo</small><input id="pe-minimo" type="number" min="0" step="1"><div class="macts"><button class="btn" id="pe-ok">Guardar cambios</button><button class="btn" id="pe-cn" style="background:var(--mu)">Cancelar</button></div></div></div>
+<div id="rsmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:360px;max-height:92vh;overflow:auto"><b>Reabastecer producto</b><p class="msg" id="rs-info" style="padding:6px 0"></p><small>Cantidad que ingresa</small><input id="rs-cant" type="number" min="1" step="1"><small class="adm">Costo unitario de este ingreso</small><input class="adm" id="rs-costo" type="number" min="0" step="any"><p class="msg" id="rs-tot" style="padding:6px 0"></p><div class="macts"><button class="btn" id="rs-ok">Agregar al stock</button><button class="btn" id="rs-cn" style="background:var(--mu)">Cancelar</button></div><p class="msg" id="rs-hist" style="padding:8px 0 0;white-space:pre-line;font-size:12px"></p></div></div>
+<div id="cemodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:360px"><b>Editar pantalla de la lista</b><small>Marca</small><input id="ce-marca" list="brands" autocomplete="off"><small>Modelo</small><input id="ce-modelo" autocomplete="off"><small>Costo técnico (Bs)</small><input id="ce-costo" type="number" min="0" step="any"><small>Ganancia (Bs)</small><input id="ce-gan" type="number" min="0" step="any"><p class="msg" id="ce-min" style="padding:6px 0"></p><div class="macts"><button class="btn" id="ce-ok">Guardar</button><button class="btn" id="ce-cn" style="background:var(--mu)">Cancelar</button></div></div></div>
 <div id="tmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:380px"><b id="t-t"></b><p class="msg" id="t-net" style="padding:8px 0"></p><small>Porcentaje de pago (%)</small><input id="t-pct" type="number" min="0" max="100" step="any"><small>Descuento en Bs (opcional)</small><input id="t-desc" type="number" min="0" step="any"><small>Nota (opcional)</small><input id="t-nota"><div class="macts" style="flex-wrap:wrap"><button class="btn" id="t-pay">Registrar pago</button><button class="btn" id="t-sv" style="background:var(--ok)">Solo guardar %</button><button class="btn" id="t-cn" style="background:var(--mu)">Cancelar</button></div></div></div>
 <div id="emodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:55"><div class="card" style="width:100%;max-width:380px;max-height:90vh;overflow:auto"><b>Cobrar y entregar equipo</b><p class="msg" id="dlv-i" style="padding:6px 0"></p>
 <form id="f-dlv" style="grid-template-columns:1fr;border:0;padding:0;margin:0;background:none"><small>Monto final del trabajo</small><input name="monto" type="number" min="0.01" step="any" required><small>Saldo a cobrar (monto − adelanto)</small><input name="total" type="number" readonly><input name="efectivo" type="number" min="0" step="any" placeholder="Efectivo" disabled><input name="qr" type="number" min="0" step="any" placeholder="QR" disabled><input class="adm" name="rtienda" type="number" min="0" step="any" placeholder="Repuesto tienda"><input class="adm" name="rtec" type="number" min="0" step="any" placeholder="Repuesto técnico"><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><div class="macts"><button class="btn">Cobrar y entregar</button><button type="button" class="btn" id="dlv-cn" style="background:var(--mu)">Cancelar</button></div></form></div></div>
@@ -251,7 +253,7 @@ const DEF={vendedor:{ver_ven:1,crear_ven:1,ver_prod:1,recibos:1,cotizar:1},tecni
 const MARCAS=["SAMSUNG","XIAOMI","TECNO","INFINIX","HUAWEI","APPLE","HONOR","ALCATEL","VIVO","REALME","ZTE"];
 const ROLES=[["vendedor","Vendedor"],["tecnico","Técnico"]];
 const TIPOS=["CAMBIO DE PANTALLA","CAMBIO DE PIN DE CARGA","CAMBIO DE MICROFONO","CAMBIO DE PARLANTE","PLACA","ISP","FRP","FLASHEO","CAMBIO DE GLASS","BOTON","CONFIGURACION","WHATSAPP","CREAR CUENTA"];
-const S={tecs:[],ptec:[],rec:[],cajas:[],ops:[],claves:{},wa:"",adminPw:null,cosPan:{},pan:[],cot:[],qr:null,cli:[],rep:[],ven:[],prod:[],ent:[],staff:[],cfg:{},cos:{},cosRep:{},cosVen:{}};
+const S={reab:[],tecs:[],ptec:[],rec:[],cajas:[],ops:[],claves:{},wa:"",adminPw:null,cosPan:{},pan:[],cot:[],qr:null,cli:[],rep:[],ven:[],prod:[],ent:[],staff:[],cfg:{},cos:{},cosRep:{},cosVen:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const m=n=>(Math.round(n*100)/100).toLocaleString("es-BO",{minimumFractionDigits:0,maximumFractionDigits:2});
@@ -266,7 +268,7 @@ const payAmt=r=>{if(r.tipo==="ADELANTO"){const o=S.rec.find(x=>x.id===r.rid);if(
 const pctTec=n=>{const c=S.tecs.find(x=>x.nombre===U(n));return c&&c.pct!=null?num(c.pct):50};
 const payDue=r=>payAmt(r)*pctTec(r.tecnico)/100;
 const cliAct=id=>[...S.rep,...S.ven].filter(r=>r.cid===id&&!r.anulada);
-const stock=id=>num((S.prod.find(p=>p.id===id)||{}).stockIni)+S.ent.filter(e=>e.pid===id).reduce((s,e)=>s+num(e.cantidad),0)-S.ven.filter(v=>v.pid===id&&!v.anulada).reduce((s,v)=>s+num(v.cantidad),0);
+const stock=id=>num((S.prod.find(p=>p.id===id)||{}).stockIni)+[...S.ent,...S.reab].filter(e=>e.pid===id).reduce((s,e)=>s+num(e.cantidad),0)-S.ven.filter(v=>v.pid===id&&!v.anulada).reduce((s,v)=>s+num(v.cantidad),0);
 const gRep=r=>{const c=S.cosRep[r.id]||r;return tot(r)-num(c.rtienda)-num(c.rtec)};
 const gVen=r=>{const c=S.cosVen[r.id]?num(S.cosVen[r.id].costo):num(r.cantidad||1)*num((S.cos[r.pid]||{}).costo);return tot(r)-c};
 const fechaHora=r=>{if(!r.ts)return[r.fecha,r.hora].filter(Boolean).join(" ");const d=new Date(r.ts),z=n=>String(n).padStart(2,"0");return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())};
@@ -298,7 +300,7 @@ function render(){
     const fl=$("rec-f").value,pe=o=>Math.max(0,num(o.monto)-num((o.adelanto||{}).total)),L=newest(S.rec).filter(o=>fl==="todos"||(fl==="pend"?o.estado!=="ENTREGADO":o.estado==="ENTREGADO"));
     table($("t-rec"),[{h:"Fecha",f:o=>o.fecha},{h:"Hora",f:o=>o.hora||""},{h:"Cliente",f:o=>o.cliente||"SIN NOMBRE"},{h:"CI",f:o=>o.ci||""},{h:"Técnico",f:o=>o.tecnico},{h:"Equipo",f:o=>[o.marca,o.modelo].filter(Boolean).join(" ")},{h:"Trabajo",f:o=>o.reparacion},{h:"Foto",r:1,f:o=>o.foto?`<a href="${esc(ASSET(o.foto))}" target="_blank"><img class="thumb" src="${esc(ASSET(o.foto))}" alt="Foto"></a>`:""},{h:"Monto",n:1,f:o=>o.monto},{h:"Adelanto",n:1,f:o=>(o.adelanto||{}).total},{h:"Saldo",n:1,f:o=>o.estado==="ENTREGADO"?0:pe(o)},{h:"Estado",r:1,f:o=>o.estado==="ENTREGADO"?'<b style="color:var(--ok)">ENTREGADO</b>':'<b style="color:#d97706">PENDIENTE</b>'},{h:"Registró",f:o=>o.por||"—"}],L,o=>(!o.anulada&&can("recibos")?`<button class="rc" data-c="recepciones" data-id="${esc(o.id)}" title="Recibo">🧾</button>`:"")+(!o.anulada&&o.estado!=="ENTREGADO"&&can("crear_rec")?`<button class="btn dv" data-id="${esc(o.id)}" style="padding:4px 8px;font-size:12px">Entregar</button> `:"")+an("recepciones",o)+dl("recepciones",o))}
   else $("t-rec").innerHTML="";
-  if(can("ver_prod"))table($("t-prod"),[{h:"Categoría",f:r=>r.categoria||r.nombre},{h:"Código",f:r=>r.codigo},{h:"Marca",f:r=>r.marca},{h:"Precio",n:1,f:r=>r.precio},{h:"Stock actual",r:1,f:r=>{const n=stock(r.id);return r.minimo!=null&&n<=num(r.minimo)?`<b style="color:var(--bad)">${m(n)} ⚠ Bajo</b>`:m(n)}},{h:"Stock mínimo",f:r=>r.minimo??"—"},{h:"Registrado",f:fechaHora},...(ADMIN?[{h:"Costo",n:1,f:r=>(S.cos[r.id]||{}).costo},{h:"Ganancia unit.",n:1,f:r=>num(r.precio)-num((S.cos[r.id]||{}).costo)}]:[])],[...S.prod].sort((a,b)=>a.nombre.localeCompare(b.nombre)),r=>dl("productos",r));
+  if(can("ver_prod"))table($("t-prod"),[{h:"Categoría",f:r=>r.categoria||r.nombre},{h:"Código",f:r=>r.codigo},{h:"Cód. barras",f:r=>r.barras||""},{h:"Marca",f:r=>r.marca},{h:"Precio",n:1,f:r=>r.precio},{h:"Stock actual",r:1,f:r=>{const n=stock(r.id);return r.minimo!=null&&n<=num(r.minimo)?`<b style="color:var(--bad)">${m(n)} ⚠ Bajo</b>`:m(n)}},{h:"Stock mínimo",f:r=>r.minimo??"—"},{h:"Registrado",f:fechaHora},...(ADMIN?[{h:"Costo",n:1,f:r=>(S.cos[r.id]||{}).costo},{h:"Ganancia unit.",n:1,f:r=>num(r.precio)-num((S.cos[r.id]||{}).costo)}]:[])],[...S.prod].sort((a,b)=>a.nombre.localeCompare(b.nombre)),r=>(can("edit_prod")?`<button class="btn rs" data-id="${esc(r.id)}" style="padding:4px 8px;font-size:12px">Reabastecer</button> <button class="pe" data-id="${esc(r.id)}" title="Editar">✏️</button>`:"")+dl("productos",r));
   else $("t-prod").innerHTML="";
   const pn=id=>(S.prod.find(p=>p.id===id)||{}).nombre||"?";
   if(can("entregas"))table($("t-ent"),[{h:"Fecha",f:r=>r.fecha},{h:"Hora",f:r=>r.hora||""},{h:"Promotor",f:r=>r.promotor},{h:"Producto",f:r=>pn(r.pid)},{h:"Cantidad",n:1,f:r=>r.cantidad}],newest(S.ent),r=>dl("entregas",r));
@@ -315,10 +317,12 @@ function render(){
   const bh=[...new Set([...MARCAS,...S.pan.map(p=>p.marca),...S.prod.map(p=>U(p.marca)).filter(Boolean)])].sort().map(t=>`<option value="${esc(t)}">`).join("");if($("brands").dataset.h!==bh){$("brands").innerHTML=bh;$("brands").dataset.h=bh}
   const ch2=[...new Set(S.prod.map(p=>U(p.categoria)).filter(Boolean))].sort().map(t=>`<option value="${esc(t)}">`).join("");if($("cats").dataset.h!==ch2){$("cats").innerHTML=ch2;$("cats").dataset.h=ch2}
   $("f-prod").costo.required=ADMIN;
+  const pbh=[...new Set(S.prod.map(p=>U(p.marca)).filter(Boolean))].sort().map(t=>`<option value="${esc(t)}">`).join("");if($("pbrands").dataset.h!==pbh){$("pbrands").innerHTML=pbh;$("pbrands").dataset.h=pbh}
   fillMods();
   if(can("cotizar")){
     table($("t-cot"),[{h:"Fecha",f:r=>r.fecha},{h:"Hora",f:r=>r.hora||""},{h:"Cliente",f:r=>r.cliente||"SIN NOMBRE"},{h:"Equipo",f:r=>r.marca+" "+r.modelo},{h:"Servicio",f:r=>r.servicio},{h:"Precio",n:1,f:r=>r.precio},...(ADMIN?[{h:"Ganancia",n:1,f:r=>r.pk&&S.cosPan[r.pk]!=null?num(r.precio)-num(S.cosPan[r.pk]):0}]:[]),{h:"Editada",f:r=>r.editadoPor?r.editadoPor+" "+(r.editadoHora||""):""}],newest(S.cot).slice(0,30),r=>`<button class="qt" data-id="${esc(r.id)}" title="Ver cotización">🧾</button><button class="qe" data-id="${esc(r.id)}" title="Editar">✏️</button>`+dl("cotizaciones",r));
-    if(ADMIN)table($("t-cat"),[{h:"Marca",f:r=>r.marca},{h:"Modelo",f:r=>r.modelo},{h:"Costo técnico",n:1,f:r=>S.cosPan[r.k]},{h:"Precio mínimo",n:1,f:r=>r.minimo}],[...S.pan].sort((a,b)=>a.marca.localeCompare(b.marca)||a.modelo.localeCompare(b.modelo)),r=>`<button class="ce" data-k="${esc(r.k)}" title="Editar">✏️</button><button class="qt cd" style="color:var(--bad)" data-k="${esc(r.k)}" title="Quitar">✕</button>`)}
+    if(ADMIN){const q=U($("cat-q").value),L=numerar(S.pan).filter(x=>!q||(/^\d{1,3}$/.test(q)&&x.n===Number(q))||U(x.marca+" "+x.modelo).includes(q)).sort((a,b)=>a.n-b.n);
+    table($("t-cat"),[{h:"N°",f:r=>r.n},{h:"Marca",f:r=>r.marca},{h:"Modelo",f:r=>r.modelo},{h:"Costo técnico",n:1,f:r=>S.cosPan[r.k]},{h:"Ganancia",n:1,f:r=>ganDe(r.k)},{h:"Precio mínimo",n:1,f:r=>r.minimo}],L,r=>`<button class="ce" data-k="${esc(r.k)}" title="Editar">✏️</button><button class="qt cd" style="color:var(--bad)" data-k="${esc(r.k)}" title="Quitar">✕</button>`)}}
   const ch=S.cli.filter(c=>c.nombre).map(c=>`<option value="${esc(c.nombre)}" label="${esc(c.telefono||"")}">`).join("");if($("clis").dataset.h!==ch){$("clis").innerHTML=ch;$("clis").dataset.h=ch}
   if(can("clientes"))table($("t-cli"),[{h:"Cliente",f:c=>c.nombre||"SIN NOMBRE"},{h:"Teléfono",f:c=>c.telefono||""},{h:"CI",f:c=>c.ci||""},{h:"Visitas",n:1,f:c=>cliAct(c.id).filter(r=>r.tipo!=="ADELANTO").length},...(ADMIN?[{h:"Total gastado",n:1,f:c=>cliAct(c.id).reduce((s,r)=>s+tot(r),0)}]:[]),{h:"Desde",f:c=>c.creado||""}],[...S.cli].sort((a,b)=>(b.creado||"").localeCompare(a.creado||"")),c=>ADMIN?dl("clientes",c):"");
   renderRpt();
@@ -387,8 +391,17 @@ $("qx").onclick=()=>$("qmodal").classList.add("hide");
 $("qdl").onclick=()=>$("qrc").toBlob(async b=>{try{const dw=await claude.use("downloads");if(!dw||!b)throw 0;await dw.save({filename:"cobro-qr.png",data:b})}catch(x){flash("No se pudo descargar; haz una captura de pantalla")}},"image/png");
 $("qfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!assets)return flash("No se puede subir la imagen");if(f.size>8e6)return flash("La imagen pesa más de 8 MB");
   try{const old=S.qr,r=await assets.upload(f);await db.doc("config/qr").set({id:r.id});if(old)assets.delete(old).catch(()=>{})}catch(x){flash("No se pudo subir el QR")}e.target.value=""};
-function fillMods(){const f=$("f-cot"),mk=U(f.marca.value),L=S.pan.filter(p=>!mk||p.marca===mk).sort((a,b)=>a.modelo.localeCompare(b.modelo)),h=L.map(p=>`<option value="${esc(p.modelo)}" label="${esc((mk?"":p.marca+" · ")+"Bs "+m(p.minimo))}">`).join("");if($("mods").dataset.h!==h){$("mods").innerHTML=h;$("mods").dataset.h=h}}
+function fillMods(){const f=$("f-cot"),mk=U(f.marca.value),L=numerar(S.pan).filter(p=>!mk||p.marca===mk).sort((a,b)=>a.modelo.localeCompare(b.modelo)),h=L.map(p=>`<option value="${esc(p.modelo)}" label="${esc("N° "+p.n+" · "+(mk?"":p.marca+" · ")+"Bs "+m(p.minimo))}">`).join("");if($("mods").dataset.h!==h){$("mods").innerHTML=h;$("mods").dataset.h=h}}
 $("f-cot").addEventListener("input",e=>{const f=e.currentTarget;if(e.target.name==="marca")fillMods();if(e.target.name==="marca"||e.target.name==="modelo"){const p=S.pan.find(x=>x.marca===U(f.marca.value)&&x.modelo===U(f.modelo.value));if(p&&/PANTALLA/.test(U(f.servicio.value)))f.precio.value=p.minimo}});
+function linkGan(marca,modelo,serv,gan,precio,t){
+  const k=U(marca.value)+"|"+U(modelo.value),it=S.pan.find(x=>x.k===k),ok=!!it&&S.cosPan[k]!=null&&/PANTALLA/.test(U(serv.value));
+  gan.disabled=!ok;if(!ok){gan.value="";return}
+  const c=num(S.cosPan[k]);
+  if(t===gan){precio.value=gan.value===""?"":c+num(gan.value);return}
+  if(t!==precio&&t)precio.value=it.minimo;
+  gan.value=precio.value===""?"":Math.round((num(precio.value)-c)*100)/100}
+$("f-cot").addEventListener("input",e=>{const f=e.currentTarget;if(["marca","modelo","servicio","precio","ganancia"].includes(e.target.name))linkGan(f.marca,f.modelo,f.servicio,f.ganancia,f.precio,e.target===f.ganancia||e.target===f.precio?e.target:f.modelo)});
+["qe-marca","qe-modelo","qe-servicio","qe-precio","qe-gan"].forEach(i=>$(i).addEventListener("input",e=>linkGan($("qe-marca"),$("qe-modelo"),$("qe-servicio"),$("qe-gan"),$("qe-precio"),e.target)));
 function showQuote(r){
   const L=["COTIZACIÓN N° C-"+r.id.slice(0,6).toUpperCase(),"Fecha: "+r.fecha+(r.hora?" "+r.hora:""),"Cliente: "+(r.cliente||"SIN NOMBRE"),"Equipo: "+r.marca+" "+r.modelo,"Servicio: "+r.servicio];
   if(r.nota)L.push("Nota: "+r.nota);
@@ -473,21 +486,22 @@ $("t-pay").onclick=async()=>{const docs=tecBase(TEC),b=docs.reduce((x,r)=>x+payA
   catch(e){flash("No se pudo registrar el pago")}finally{btn.disabled=false}};
 document.body.addEventListener("click",e=>{const b=e.target.closest(".tpay");if(b)openTec(b.dataset.t)});
 let EQ=null,ECK=null;
-function openQE(o){EQ=o;$("qe-cliente").value=o.cliente||"";$("qe-tel").value=o.telefono||"";$("qe-marca").value=o.marca||"";$("qe-modelo").value=o.modelo||"";$("qe-servicio").value=o.servicio||"";$("qe-precio").value=o.precio;$("qe-nota").value=o.nota||"";$("qemodal").classList.remove("hide")}
+function openQE(o){EQ=o;$("qe-cliente").value=o.cliente||"";$("qe-tel").value=o.telefono||"";$("qe-marca").value=o.marca||"";$("qe-modelo").value=o.modelo||"";$("qe-servicio").value=o.servicio||"";$("qe-precio").value=o.precio;$("qe-nota").value=o.nota||"";linkGan($("qe-marca"),$("qe-modelo"),$("qe-servicio"),$("qe-gan"),$("qe-precio"));$("qemodal").classList.remove("hide")}
 $("qe-cn").onclick=()=>$("qemodal").classList.add("hide");
 $("qe-ok").onclick=async()=>{const o=EQ;if(!o)return;
   const marca=U($("qe-marca").value),modelo=U($("qe-modelo").value),servicio=U($("qe-servicio").value),precio=num($("qe-precio").value);
   if(!marca||!modelo||!servicio||!(precio>0))return flash("Completa marca, modelo, servicio y precio");
   const pk=marca+"|"+modelo,cat=S.pan.find(x=>x.k===pk);
-  if(cat&&/PANTALLA/.test(servicio)&&precio<cat.minimo)return flash("Precio mínimo para este cambio de pantalla: Bs "+m(cat.minimo));
+  const min=cat?(ADMIN?num(S.cosPan[pk]):cat.minimo):0;if(cat&&/PANTALLA/.test(servicio)&&precio<min)return flash("Precio mínimo para este cambio de pantalla: Bs "+m(min));
   const w=WHO(),up={cliente:U($("qe-cliente").value),telefono:$("qe-tel").value.trim(),marca,modelo,servicio,precio,nota:$("qe-nota").value.trim(),pk:cat?pk:"",editadoPor:ME||"Usuario",editadoHora:w.hora,editadoFecha:today()};
   try{await db.doc("cotizaciones/"+o.id).update(up);$("qemodal").classList.add("hide");flash("Cotización actualizada")}catch(e){flash("No se pudo guardar los cambios")}};
-function openCE(k){const it=S.pan.find(x=>x.k===k);if(!it)return;ECK=k;$("ce-marca").value=it.marca;$("ce-modelo").value=it.modelo;$("ce-costo").value=S.cosPan[k]!=null?S.cosPan[k]:"";$("ce-min").textContent="Precio mínimo = costo + Bs "+MARGEN;$("cemodal").classList.remove("hide")}
+function openCE(k){const it=S.pan.find(x=>x.k===k);if(!it)return;ECK=k;$("ce-marca").value=it.marca;$("ce-modelo").value=it.modelo;$("ce-costo").value=S.cosPan[k]!=null?S.cosPan[k]:"";$("ce-gan").value=ganDe(k);$("ce-min").textContent="Precio mínimo = costo + ganancia";$("cemodal").classList.remove("hide")}
 $("ce-cn").onclick=()=>$("cemodal").classList.add("hide");
 $("ce-ok").onclick=async()=>{const marca=U($("ce-marca").value),modelo=U($("ce-modelo").value),costo=num($("ce-costo").value);
   if(!marca||!modelo||$("ce-costo").value==="")return flash("Completa marca, modelo y costo");
   const k=marca+"|"+modelo;if(k!==ECK&&S.pan.some(x=>x.k===k))return flash("Ya existe esa pantalla en la lista");
-  const items=S.pan.filter(x=>x.k!==ECK&&x.k!==k),map={...S.cosPan};delete map[ECK];items.push({k,marca,modelo,minimo:costo+MARGEN});map[k]=costo;
+  if($("ce-gan").value===""||num($("ce-gan").value)<0)return flash("Escribe la ganancia");
+  const all=numerar(S.pan),old=all.find(x=>x.k===ECK),items=all.filter(x=>x.k!==ECK&&x.k!==k),map={...S.cosPan};delete map[ECK];items.push({k,n:old&&old.n,marca,modelo,minimo:costo+num($("ce-gan").value)});map[k]=costo;
   try{await saveCat(items,map);$("cemodal").classList.add("hide");flash("Pantalla actualizada")}catch(e){flash("No se pudo guardar")}};
 document.body.addEventListener("click",e=>{const q=e.target.closest(".qe");if(q){const o=S.cot.find(x=>x.id===q.dataset.id);if(o)openQE(o)}const c=e.target.closest(".ce");if(c)openCE(c.dataset.k)});
 let DLV=null;
@@ -513,9 +527,12 @@ $("dlv-cn").onclick=()=>{$("emodal").classList.add("hide");DLV=null};
 $("rec-f").addEventListener("change",render);
 document.body.addEventListener("click",e=>{const b=e.target.closest(".dv");if(b){const o=S.rec.find(x=>x.id===b.dataset.id);if(o)openDlv(o)}});
 const MARGEN=50;
-const saveCat=async(items,map)=>{await db.doc("catalogo/pantallas").set({items});await db.doc("costos_pan/lista").set({map})};
+function numerar(items){let max=items.reduce((a,x)=>Math.max(a,x.n||0),0);const nuevos=new Map([...items].filter(x=>!x.n).sort((a,b)=>a.marca.localeCompare(b.marca)||a.modelo.localeCompare(b.modelo)).map(x=>[x.k,++max]));return items.map(x=>x.n?x:{...x,n:nuevos.get(x.k)})}
+function ganDe(k){const it=S.pan.find(x=>x.k===k);return it&&S.cosPan[k]!=null?num(it.minimo)-num(S.cosPan[k]):MARGEN}
+$("cat-q").addEventListener("input",()=>render());
+const saveCat=async(items,map)=>{await db.doc("catalogo/pantallas").set({items:numerar(items)});await db.doc("costos_pan/lista").set({map})};
 document.body.addEventListener("click",async e=>{const b=e.target.closest(".qt");if(!b)return;
-  if(b.classList.contains("cd")){const k=b.dataset.k,map={...S.cosPan};delete map[k];try{await saveCat(S.pan.filter(x=>x.k!==k),map)}catch(x){flash("No se pudo quitar")}return}
+  if(b.classList.contains("cd")){const k=b.dataset.k,map={...S.cosPan};delete map[k];try{await saveCat(numerar(S.pan).filter(x=>x.k!==k),map)}catch(x){flash("No se pudo quitar")}return}
   const r=S.cot.find(x=>x.id===b.dataset.id);if(r)showQuote(r)});
 $("nav").onclick=e=>{if(e.target.dataset.k){cur=e.target.dataset.k;render()}};
 const normTel=n=>{n=String(n||"").replace(/\D/g,"");if(n.length===8&&/^[67]/.test(n))n="591"+n;return n};
@@ -565,7 +582,7 @@ function renderRpt(){
   table($("rpt-usr"),[{h:"Usuario",f:x=>x.k},{h:"Movimientos",n:1,f:x=>x.n},{h:"Efectivo",n:1,f:x=>x.e},{h:"QR",n:1,f:x=>x.q2},{h:"Total",n:1,f:x=>x.t}],grp([...R,...V],r=>r.por||"SIN DATO"));
   table($("rpt-tec"),[{h:"Técnico",f:x=>x.k},{h:"Reparaciones",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t},{h:"Pago",n:1,f:x=>x.pd},...G],grp(R,r=>U(r.tecnico),gRep));
   table($("rpt-ven"),[{h:"Vendedor",f:x=>x.k},{h:"Ventas",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t},...G],grp(V,r=>U(r.vendedor),gVen));
-  table($("rpt-prod"),[{h:"Producto",f:x=>x.k},{h:"Unidades",n:1,f:x=>x.q},{h:"Total",n:1,f:x=>x.t},...G],grp(V,r=>r.producto,gVen));
+  table($("rpt-prod"),[{h:"Producto",f:x=>x.k},{h:"Unidades",n:1,f:x=>x.q},{h:"Total",n:1,f:x=>x.t},...G],grp(V,r=>(S.prod.find(p=>p.id===r.pid)||{}).nombre||r.producto,gVen));
   table($("rpt-tipo"),[{h:"Tipo",f:x=>x.k},{h:"Cantidad",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t},...G],grp(R,r=>U(r.reparacion),gRep));
   table($("rpt-dia"),[{h:"Fecha",f:x=>x.k},{h:"Movimientos",n:1,f:x=>x.n},{h:"Total",n:1,f:x=>x.t}],grp([...R,...V],r=>r.fecha,null,1));
   table($("rpt-anu"),[{h:"Fecha",f:r=>r.fecha},{h:"Hora",f:r=>r.hora||""},{h:"Tipo",f:r=>r.producto?"Venta":"Reparación"},{h:"Cliente",f:r=>r.cliente||"SIN NOMBRE"},{h:"Detalle",f:r=>r.reparacion||r.producto||""},{h:"Total",n:1,f:tot},{h:"Motivo",f:r=>r.motivo||""},{h:"Anulado por",f:r=>(r.anuladaPor||"")+(r.anuladaEn?" · "+r.anuladaEn:"")},{h:"Registró",f:r=>r.por||"—"}],A);
@@ -586,9 +603,42 @@ async function resolveCli(d){
   const c=S.cli.find(x=>ci&&normCI(x.ci)===ci)||S.cli.find(x=>t&&x.telefono===t)||S.cli.find(x=>n&&U(x.nombre)===n&&(!t||!x.telefono)&&(!ci||!x.ci));
   if(c){const up={};if(ci&&!c.ci)up.ci=ci;if(t&&!c.telefono)up.telefono=t;if(Object.keys(up).length)db.doc("clientes/"+c.id).update(up).catch(()=>{});return c.id}
   return (await db.collection("clientes").add({nombre:n,telefono:t,ci,creado:today()})).id}
+/* Antes de cambiar un costo, se fija el costo anterior en las ventas ya hechas */
+async function fijarCosto(pid){const c=S.cos[pid];if(!c)return;for(const v of S.ven.filter(v=>v.pid===pid&&!S.cosVen[v.id]))await db.doc("costos_ven/"+v.id).set({costo:num(v.cantidad||1)*num(c.costo)})}
+let PE=null,RS=null;
+$("f-prod").barras.addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
+function openPE(p){PE=p.id;const v={categoria:p.categoria||p.nombre,codigo:p.codigo,barras:p.barras,marca:p.marca,precio:p.precio,costo:(S.cos[p.id]||{}).costo,minimo:p.minimo};for(const k in v)$("pe-"+k).value=v[k]??"";$("pemodal").classList.remove("hide")}
+$("pe-cn").onclick=()=>$("pemodal").classList.add("hide");
+$("pe-ok").onclick=async()=>{
+  const v=k=>$("pe-"+k).value.trim(),categoria=U(v("categoria")),codigo=U(v("codigo")),marca=U(v("marca")),barras=v("barras");
+  if(!categoria||!codigo||!marca||v("precio")===""||v("minimo")===""||(ADMIN&&v("costo")===""))return flash("Completa todos los campos");
+  if(S.prod.some(p=>p.id!==PE&&U(p.codigo)===codigo))return flash("Ya existe un producto con ese código");
+  if(barras&&S.prod.some(p=>p.id!==PE&&p.barras===barras))return flash("Ya existe un producto con ese código de barras");
+  const btn=$("pe-ok");btn.disabled=true;
+  try{if(ADMIN){if(num(v("costo"))!==num((S.cos[PE]||{}).costo))await fijarCosto(PE);await db.doc("costos/"+PE).set({costo:num(v("costo"))})}
+    await db.doc("productos/"+PE).update({categoria,codigo,barras,marca,nombre:categoria+" "+marca+" ["+codigo+"]",precio:num(v("precio")),minimo:num(v("minimo"))});
+    $("pemodal").classList.add("hide");flash("Producto actualizado")}
+  catch(e){flash("No se pudo guardar")}finally{btn.disabled=false}};
+function rsCalc(){const n=num($("rs-cant").value);$("rs-tot").textContent="Stock actual "+stock(RS)+" + "+n+" = "+(stock(RS)+n)}
+function openRS(p){RS=p.id;$("rs-info").textContent=p.nombre;$("rs-cant").value="";$("rs-costo").value=(S.cos[p.id]||{}).costo??"";rsCalc();
+  $("rs-hist").textContent=newest(S.reab.filter(r=>r.pid===p.id)).sort((a,b)=>(b.ts||"").localeCompare(a.ts||"")).slice(0,5).map(r=>fechaHora(r)+"  +"+r.cantidad+(ADMIN&&r.costo!=null?"  (Bs "+m(r.costo)+" c/u)":"")+"  "+(r.por||"")).join("\n");
+  $("rsmodal").classList.remove("hide");$("rs-cant").focus()}
+$("rs-cant").addEventListener("input",rsCalc);
+$("rs-cn").onclick=()=>$("rsmodal").classList.add("hide");
+$("rs-ok").onclick=async()=>{
+  const cantidad=num($("rs-cant").value),cv=$("rs-costo").value;
+  if(!(cantidad>0)||!Number.isInteger(cantidad))return flash("Escribe la cantidad que ingresa");
+  if(ADMIN&&(cv===""||num(cv)<0))return flash("Escribe el costo de este ingreso");
+  const btn=$("rs-ok");btn.disabled=true;
+  try{const costo=ADMIN?num(cv):(S.cos[RS]||{}).costo;
+    if(ADMIN){if(costo!==num((S.cos[RS]||{}).costo))await fijarCosto(RS);await db.doc("costos/"+RS).set({costo})}
+    await db.collection("reabastecimientos").add({...WHO(),fecha:today(),pid:RS,cantidad,...(costo!=null?{costo:num(costo)}:{})});
+    $("rsmodal").classList.add("hide");flash("Stock actualizado")}
+  catch(e){flash("No se pudo guardar")}finally{btn.disabled=false}};
+document.body.addEventListener("click",e=>{const a=e.target.closest(".pe"),b=e.target.closest(".rs"),t=a||b;if(!t)return;const p=S.prod.find(x=>x.id===t.dataset.id);if(p)(a?openPE:openRS)(p)});
 function wire(){
   const sub=(col,key,map)=>db.collection(col).onSnapshot(s=>{S[key]=map?Object.fromEntries(s.docs.map(d=>[d.id,d.data()])):s.docs.map(d=>({id:d.id,...d.data()}));live.className="live on";setLive("Guardado en este equipo");render()},()=>{});
-  sub("reparaciones","rep");sub("recepciones","rec");sub("ventas","ven");sub("productos","prod");sub("entregas","ent");db.collection("operadores").onSnapshot(s=>{S.ops=s.docs.map(d=>({id:d.id,...d.data()}));OPSL=true;if(OP){const o=S.ops.find(x=>x.id===OP.id);if(!o||o.activo===false||(o.admin&&!CAN_EDIT))setOP(null);else setOP(o)}render()},()=>{});
+  sub("reparaciones","rep");sub("recepciones","rec");sub("ventas","ven");sub("productos","prod");sub("entregas","ent");sub("reabastecimientos","reab");db.collection("operadores").onSnapshot(s=>{S.ops=s.docs.map(d=>({id:d.id,...d.data()}));OPSL=true;if(OP){const o=S.ops.find(x=>x.id===OP.id);if(!o||o.activo===false||(o.admin&&!CAN_EDIT))setOP(null);else setOP(o)}render()},()=>{});
   db.collection("claves").onSnapshot(s=>{S.claves=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));CLV=true;render()},()=>{});
   db.collection("cajas").onSnapshot(s=>{S.cajas=s.docs.map(d=>({id:d.id,...d.data()}));CJL=true;render()},()=>{});sub("clientes","cli");db.doc("catalogo/pantallas").onSnapshot(s=>{S.pan=s.exists?(s.data().items||[]):[];render()},()=>{});if(CAN_EDIT)db.doc("costos_pan/lista").onSnapshot(s=>{S.cosPan=s.exists?(s.data().map||{}):{};render()},()=>{});sub("cotizaciones","cot");
   db.doc("config/whatsapp").onSnapshot(s=>{S.wa=s.exists?(s.data().numero||""):"";render()},()=>{});
@@ -608,27 +658,29 @@ function wire(){
     const p=S.prod.find(x=>x.id===d.pid);if(!p)return flash("Elige un producto");
     if(!mixOk(d))return flash("Efectivo + QR debe ser igual al total");
     if(num(d.cantidad)>stock(p.id))return flash("Stock insuficiente: quedan "+stock(p.id));
-    const sbt=num(d.cantidad)*num(d.precio),desc=num(d.descuento);if(desc>sbt)return flash("El descuento no puede ser mayor al subtotal");if(desc>0&&!can("descuento"))return flash("No tienes permiso para aplicar descuentos");const cid=await resolveCli(d);await db.collection("ventas").add({...WHO(),fecha:today(),vendedor:U(ME),cid,cliente:U(d.cliente),telefono:d.telefono.trim(),ci:normCI(d.ci),pid:p.id,producto:p.nombre,cantidad:num(d.cantidad),precio:num(d.precio),descuento:desc,total:Math.round((sbt-desc)*100)/100,efectivo:num(d.efectivo),qr:num(d.qr)});
+    const sbt=num(d.cantidad)*num(d.precio),desc=num(d.descuento);if(desc>sbt)return flash("El descuento no puede ser mayor al subtotal");if(desc>0&&!can("descuento"))return flash("No tienes permiso para aplicar descuentos");const cid=await resolveCli(d);const vref=await db.collection("ventas").add({...WHO(),fecha:today(),vendedor:U(ME),cid,cliente:U(d.cliente),telefono:d.telefono.trim(),ci:normCI(d.ci),pid:p.id,producto:p.nombre,cantidad:num(d.cantidad),precio:num(d.precio),descuento:desc,total:Math.round((sbt-desc)*100)/100,efectivo:num(d.efectivo),qr:num(d.qr)});
+    if(S.cos[p.id])await db.doc("costos_ven/"+vref.id).set({costo:num(d.cantidad)*num(S.cos[p.id].costo)});
     f.reset()});
   go("f-prod",async(f,d)=>{
-    const categoria=U(d.categoria),codigo=U(d.codigo),marca=U(d.marca);
+    const categoria=U(d.categoria),codigo=U(d.codigo),marca=U(d.marca),barras=d.barras.trim();
     if(!categoria||!codigo||!marca||d.precio===""||d.stock===""||d.minimo===""||(ADMIN&&!d.costo))return flash("Completa todos los campos");
     if(S.prod.some(p=>U(p.codigo)===codigo))return flash("Ya existe un producto con ese código");
-    const ref=await db.collection("productos").add({...WHO(),fecha:today(),categoria,codigo,marca,nombre:categoria+" "+marca+" ["+codigo+"]",precio:num(d.precio),stockIni:num(d.stock),minimo:num(d.minimo)});
+    if(barras&&S.prod.some(p=>p.barras===barras))return flash("Ya existe un producto con ese código de barras");
+    const ref=await db.collection("productos").add({...WHO(),fecha:today(),categoria,codigo,barras,marca,nombre:categoria+" "+marca+" ["+codigo+"]",precio:num(d.precio),stockIni:num(d.stock),minimo:num(d.minimo)});
     if(ADMIN)await db.doc("costos/"+ref.id).set({costo:num(d.costo)});
     f.reset()});
   go("f-ent",async(f,d)=>{
     if(!S.prod.some(x=>x.id===d.pid))return flash("Elige un producto");
     await db.collection("entregas").add({...WHO(),fecha:d.fecha,promotor:U(d.promotor),pid:d.pid,cantidad:num(d.cantidad)});
     f.reset()});
-  go("f-cot",async(f,d)=>{const pk=U(d.marca)+"|"+U(d.modelo),cat=S.pan.find(x=>x.k===pk);if(cat&&/PANTALLA/.test(U(d.servicio))&&num(d.precio)<cat.minimo)return flash("Precio mínimo para este cambio de pantalla: Bs "+m(cat.minimo));const o={...WHO(),fecha:today(),cliente:U(d.cliente),telefono:d.telefono.trim(),marca:U(d.marca),modelo:U(d.modelo),servicio:U(d.servicio),precio:num(d.precio),nota:d.nota.trim(),pk:cat?pk:""};const ref=await db.collection("cotizaciones").add(o);f.reset();showQuote({id:ref.id,...o})});
-  go("f-cat",async(f,d)=>{const marca=U(d.marca),modelo=U(d.modelo),costo=num(d.precio),k=marca+"|"+modelo,items=S.pan.filter(x=>x.k!==k);items.push({k,marca,modelo,minimo:costo+MARGEN});await saveCat(items,{...S.cosPan,[k]:costo});f.reset()});
+  go("f-cot",async(f,d)=>{const pk=U(d.marca)+"|"+U(d.modelo),cat=S.pan.find(x=>x.k===pk);const min=cat?(ADMIN?num(S.cosPan[pk]):cat.minimo):0;if(cat&&/PANTALLA/.test(U(d.servicio))&&num(d.precio)<min)return flash("Precio mínimo para este cambio de pantalla: Bs "+m(min));const o={...WHO(),fecha:today(),cliente:U(d.cliente),telefono:d.telefono.trim(),marca:U(d.marca),modelo:U(d.modelo),servicio:U(d.servicio),precio:num(d.precio),nota:d.nota.trim(),pk:cat?pk:""};const ref=await db.collection("cotizaciones").add(o);f.reset();showQuote({id:ref.id,...o})});
+  go("f-cat",async(f,d)=>{const marca=U(d.marca),modelo=U(d.modelo),costo=num(d.precio),k=marca+"|"+modelo,all=numerar(S.pan),old=all.find(x=>x.k===k),items=all.filter(x=>x.k!==k);items.push({k,n:old&&old.n,marca,modelo,minimo:costo+num(d.ganancia)});await saveCat(items,{...S.cosPan,[k]:costo});f.reset()});
   go("f-imp",async(f,d)=>{
-    const mp=new Map(S.pan.map(x=>[x.k,x])),map={...S.cosPan},rows=d.txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,600);let ok=0,bad=0;
+    const mp=new Map(numerar(S.pan).map(x=>[x.k,x])),map={...S.cosPan},rows=d.txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,600);let ok=0,bad=0;
     for(const l of rows){let p=l.split(/\t|;/);if(p.length<3)p=l.split(",");if(p.length<3){bad++;continue}
       const marca=U(p[0]),modelo=U(p.slice(1,-1).join(" ")),costo=parseFloat(String(p[p.length-1]).replace(",","."));
       if(!marca||!modelo||isNaN(costo)){bad++;continue}
-      const k=marca+"|"+modelo;mp.set(k,{k,marca,modelo,minimo:costo+MARGEN});map[k]=costo;ok++}
+      const k=marca+"|"+modelo;mp.set(k,{k,n:(mp.get(k)||{}).n,marca,modelo,minimo:costo+ganDe(k)});map[k]=costo;ok++}
     await saveCat([...mp.values()],map);flash(ok+" importados"+(bad?", "+bad+" omitidos":""));f.reset()});
   go("f-rec",async(f,d)=>{
     const monto=num(d.monto),adel=num(d.total);
