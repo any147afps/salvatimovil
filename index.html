@@ -75,7 +75,7 @@ input,select,textarea{font-size:16px;min-height:40px}input[type=checkbox]{min-he
 <p class="msg hide" id="noacc"></p>
 <section id="v-res" class="hide"></section>
 <section id="v-rec" class="hide">
-<form id="f-rec"><input name="fecha" type="text" readonly title="La fecha es automática" style="opacity:.8"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><input name="ci" placeholder="Carnet de identidad (CI)" autocomplete="off"><input name="reparacion" placeholder="Trabajo / falla (escribe para buscar)" required list="reps" autocomplete="off"><span class="mc"><select name="marca" required><option value="" disabled selected>Marca</option><option>SAMSUNG</option><option>XIAOMI</option><option>TECNO</option><option>INFINIX</option><option>HUAWEI</option><option>APPLE</option><option>HONOR</option><option>ALCATEL</option><option>VIVO</option><option>REALME</option><option>ZTE</option><option>OTRO</option></select><input name="marca_otro" class="hide" placeholder="Escribe la marca"></span><input name="modelo" placeholder="Modelo"><input name="obs" placeholder="Estado en que llega (golpes, rayones…)"><input name="foto" type="file" accept="image/*" capture="environment" title="Foto del teléfono al llegar"><input name="monto" type="number" min="0.01" step="any" placeholder="Monto del trabajo" required><input name="total" type="number" min="0" step="any" placeholder="Adelanto (opcional)"><input name="efectivo" type="number" min="0" step="any" placeholder="Efectivo" disabled><input name="qr" type="number" min="0" step="any" placeholder="QR" disabled><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><button class="btn">Recibir equipo</button></form>
+<form id="f-rec"><input name="fecha" type="text" readonly title="La fecha es automática" style="opacity:.8"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><input name="ci" placeholder="Carnet de identidad (CI)" autocomplete="off"><span class="mc hide" id="rec-tec-w"><small>Técnico asignado</small><select name="tecnico"></select></span><input name="reparacion" placeholder="Trabajo / falla (escribe para buscar)" required list="reps" autocomplete="off"><span class="mc"><select name="marca" required><option value="" disabled selected>Marca</option><option>SAMSUNG</option><option>XIAOMI</option><option>TECNO</option><option>INFINIX</option><option>HUAWEI</option><option>APPLE</option><option>HONOR</option><option>ALCATEL</option><option>VIVO</option><option>REALME</option><option>ZTE</option><option>OTRO</option></select><input name="marca_otro" class="hide" placeholder="Escribe la marca"></span><input name="modelo" placeholder="Modelo"><input name="obs" placeholder="Estado en que llega (golpes, rayones…)"><input name="foto" type="file" accept="image/*" capture="environment" title="Foto del teléfono al llegar"><input name="monto" type="number" min="0.01" step="any" placeholder="Monto del trabajo" required><select name="tipoPago"><option value="">Sin cobro por ahora</option><option value="ADELANTO">Adelanto</option><option value="COBRO">Cobro</option></select><select name="metodo" disabled><option value="QR">Por QR</option><option value="EFECTIVO">En efectivo (queda pendiente)</option></select><input name="pago" type="number" min="0.01" step="any" placeholder="Monto a cobrar (Bs)" disabled><span class="mc hide" id="comp-w"><small>Foto del comprobante QR</small><input name="comp" type="file" accept="image/*" capture="environment"></span><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><button class="btn">Recibir equipo</button></form>
 <div class="macts" style="justify-content:flex-start;margin:0 0 8px"><select id="rec-f" style="width:auto"><option value="pend">Pendientes</option><option value="entr">Entregados</option><option value="todos">Todos</option></select></div>
 <div class="wrap" id="t-rec"></div></section>
 <section id="v-rep" class="hide">
@@ -131,9 +131,11 @@ input,select,textarea{font-size:16px;min-height:40px}input[type=checkbox]{min-he
 <h3>WhatsApp del administrador</h3><div class="card"><input id="wa-in" placeholder="Número con código de país (ej. 59171234567)" inputmode="tel"><div class="macts"><button class="btn" id="wa-sv">Guardar número</button></div><p class="msg" style="padding:6px 0">Al cerrar sesión se abre WhatsApp con el reporte listo para enviar a este número.</p></div>
 <h3>QR de pago</h3><div class="card"><img id="qprev" class="hide" style="max-width:180px;display:block;margin-bottom:8px" alt="QR de pago"><input id="qfile" type="file" accept="image/*"><p class="msg" style="padding:6px 0">Sube la imagen del QR de cobro de la tienda. Se mostrará al cliente cuando pague por QR.</p></div>
 </section>
+<section id="v-cpe" class="hide"><h3>Cobros pendientes en efectivo</h3><div style="overflow-x:auto"><table id="t-cpe"></table></div></section>
 </main>
+<div id="wmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:90"><div class="card" style="width:100%;max-width:340px"><b>Enviar comprobante</b><p class="msg" id="w-txt" style="white-space:pre-line;padding:8px 0"></p><div class="macts"><button class="btn" id="w-ok">Enviar por WhatsApp</button><button class="btn" id="w-cn" style="background:var(--mu)">Cerrar</button></div></div></div>
 <div id="lock" class="hide" style="position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="width:100%;max-width:340px;text-align:center"><h2 style="margin:0 0 8px">📱 Tienda de Celulares</h2><p class="msg" id="lock-msg"></p><input id="lock-n" class="hide" placeholder="Nombre completo" style="margin-bottom:8px"><input id="lock-u" placeholder="Usuario" autocomplete="username" autocapitalize="none" style="margin-bottom:8px"><input id="lock-pw" type="password" placeholder="Contraseña" autocomplete="current-password"><input id="lock-pw2" class="hide" type="password" placeholder="Repite la contraseña" autocomplete="new-password" style="margin-top:8px"><div class="macts"><button class="btn" id="lock-go">Entrar</button></div><p class="msg" id="lock-err" style="color:var(--bad)"></p><p class="msg" style="padding:4px"><a href="#" id="sync-open" style="color:var(--ac)">☁ Conectar con Google Sheets</a></p></div></div>
-<div id="aqmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px;z-index:72"><div class="card" style="width:100%;max-width:380px;max-height:94vh;overflow:auto"><b>Cierre / Arqueo de caja</b><p class="msg" style="padding:6px 0">Escribe cuántos billetes y monedas hay en caja.</p><div id="aq-list"></div><p style="font-size:20px;font-weight:700;text-align:right;margin:10px 0">Total: <span id="aq-total">0.00 Bs</span></p><p class="msg" id="aq-err" style="color:var(--bad)"></p><div class="macts"><button class="btn" id="aq-ok">Confirmar y Guardar Cierre</button><button class="btn" id="aq-cn" style="background:var(--mu)">Volver al sistema</button></div></div></div>
+<div id="aqmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px;z-index:72"><div class="card" style="width:100%;max-width:380px;max-height:94vh;overflow:auto"><b>Cierre / Arqueo de caja</b><p class="msg" style="padding:6px 0">¿Con cuánto estás cerrando caja? Escribe cuántos billetes y monedas hay.</p><div id="aq-list"></div><p style="font-size:20px;font-weight:700;text-align:right;margin:10px 0">Total: <span id="aq-total">0.00 Bs</span></p><p class="msg" id="aq-err" style="color:var(--bad)"></p><div class="macts"><button class="btn" id="aq-ok">Confirmar y Guardar Cierre</button><button class="btn" id="aq-cn" style="background:var(--mu)">Volver al sistema</button></div></div></div>
 <div id="omodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:420px"><b>Cerrar sesión</b><pre id="orep" style="white-space:pre-wrap;font:12px/1.4 monospace;max-height:40vh;overflow:auto;margin:8px 0"></pre><div class="macts" style="flex-wrap:wrap"><a class="btn" id="owa" target="_blank" rel="noopener" style="text-decoration:none">Enviar reporte por WhatsApp</a><button class="btn" id="ocopy" style="background:var(--mu)">Copiar</button><button class="btn" id="ook" style="background:var(--bad)">Cerrar sesión</button></div><p class="msg" id="onum"></p></div></div>
 <div id="tkmodal" class="hide" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;z-index:120"><div class="card" style="width:100%;max-width:340px;text-align:center"><h2 style="margin:0 0 8px">📱 Tienda de Celulares</h2><p class="msg">Este equipo aún no está conectado. Escribe la clave de conexión (token) para continuar.</p><input id="tk-token" type="password" placeholder="Clave de conexión" autocapitalize="none" autocomplete="off"><div class="macts"><button class="btn" id="tk-go">Conectar</button></div><p class="msg" id="tk-msg" style="color:var(--bad)"></p></div></div>
 <div id="symodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:110"><div class="card" style="width:100%;max-width:420px;max-height:92vh;overflow:auto"><b>Conexión con Google Sheets</b><p class="msg" style="padding:6px 0">Pega la URL de tu aplicación web (termina en /exec) y la clave (TOKEN) que escribiste en el script.</p><input id="sy-url" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="none" style="margin-bottom:6px"><input id="sy-token" placeholder="Clave (TOKEN)" autocapitalize="none" style="margin-bottom:6px"><input id="sy-code" placeholder="…o pega aquí un código de conexión" autocapitalize="none"><p class="msg" id="sy-msg" style="padding:8px 0"></p><div class="macts" style="flex-wrap:wrap"><button class="btn" id="sy-go">Conectar</button><button class="btn" id="sy-copy" style="background:var(--ok)">Copiar código</button><button class="btn" id="sy-off" style="background:var(--bad)">Desconectar</button><button class="btn" id="sy-cn" style="background:var(--mu)">Cerrar</button></div></div></div>
@@ -150,7 +152,7 @@ input,select,textarea{font-size:16px;min-height:40px}input[type=checkbox]{min-he
 <div id="pmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70"><div class="card" style="width:100%;max-width:340px"><b id="pt">Contraseña</b><input id="pin" type="password" placeholder="Nueva contraseña (mínimo 4)" autocomplete="new-password" style="margin-top:8px"><div class="macts" style="flex-wrap:wrap"><button class="btn" id="pok">Guardar</button><button class="btn" id="prm" style="background:var(--bad)">Restablecer</button><button class="btn" id="pcan" style="background:var(--mu)">Cancelar</button></div></div></div>
 <div id="qmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60"><div style="text-align:center"><canvas id="qrc" style="max-width:100%;max-height:75vh;background:#fff;border-radius:10px"></canvas><div class="macts"><button class="btn" id="qdl">Descargar imagen</button><button class="btn" id="qx" style="background:var(--mu)">Cerrar</button></div></div></div>
 <div id="amodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60"><div class="card" style="width:100%;max-width:360px"><b>Anular registro</b><p class="msg" style="padding:6px 0">Indica el motivo. El registro queda guardado pero no cuenta en los totales, y una venta anulada devuelve el stock.</p><input id="amot" placeholder="Motivo de la anulación"><div class="macts"><button class="btn" id="aok" style="background:var(--bad)">Anular</button><button class="btn" id="acan" style="background:var(--mu)">Cancelar</button></div></div></div>
-<div id="modal" class="hide"><div><div class="rcb" id="rcb"></div><div class="macts" style="flex-wrap:wrap"><a class="btn" id="rwc" target="_blank" rel="noopener" style="text-decoration:none">Enviar al cliente por WhatsApp</a><button class="btn" id="rprint" style="background:var(--ok)">Imprimir</button><button class="btn" id="rdl" style="background:var(--mu)">Descargar imagen</button><button class="btn" id="rcopy">Copiar texto</button><button class="btn" id="rclose" style="background:var(--mu)">Cerrar</button></div><p class="msg" id="rwn" style="color:#fff;text-align:center;padding:6px 0"></p><p class="msg" style="color:#fff;text-align:center">Imprime este recibo con el botón Imprimir, o descarga la imagen</p></div></div>
+<div id="modal" class="hide"><div><div class="rcb" id="rcb"></div><div class="macts" style="flex-wrap:wrap"><a class="btn" id="rwc" target="_blank" rel="noopener" style="text-decoration:none">Enviar al cliente por WhatsApp</a><button class="btn" id="rprint" style="background:var(--ok)">Imprimir</button><button class="btn" id="rdl" style="background:var(--mu)">Descargar imagen</button><button class="btn hide" id="rcopy">Copiar texto</button><button class="btn" id="rclose" style="background:var(--mu)">Cerrar</button></div><p class="msg" id="rwn" style="color:#fff;text-align:center;padding:6px 0"></p><p class="msg" style="color:#fff;text-align:center">Imprime este recibo con el botón Imprimir, o descarga la imagen</p></div></div>
 <script>
 /* Aviso de errores en pantalla (ayuda a diagnosticar) */
 (function(){
@@ -272,7 +274,7 @@ input,select,textarea{font-size:16px;min-height:40px}input[type=checkbox]{min-he
 </script>
 <script>
 const NEG="Tienda de Celulares";
-const PERMS=[["ver_rec","Ver recepción de equipos"],["crear_rec","Recibir equipos"],["ver_rep","Ver cobros directos"],["crear_rep","Registrar cobros y entregar equipos"],["ver_ven","Ver ventas"],["crear_ven","Registrar ventas"],["descuento","Aplicar descuentos en ventas"],["ver_prod","Ver productos"],["edit_prod","Crear productos"],["entregas","Entregas de promotor"],["recibos","Emitir recibos"],["caja","Abrir y cerrar caja"],["edit_cot","Editar en Cotizar (ve costos de pantallas)"],["anular","Anular ventas y reparaciones"],["clientes","Ver y registrar clientes"]];
+const PERMS=[["ver_rec","Ver recepción de equipos"],["crear_rec","Recibir equipos"],["ver_rep","Ver cobros directos"],["crear_rep","Registrar cobros y entregar equipos"],["ver_ven","Ver ventas"],["crear_ven","Registrar ventas"],["descuento","Aplicar descuentos en ventas"],["ver_prod","Ver productos"],["edit_prod","Crear productos"],["entregas","Entregas de promotor"],["recibos","Emitir recibos"],["caja","Abrir y cerrar caja"],["edit_cot","Editar en Cotizar (ve costos de pantallas)"],["anular","Anular ventas y reparaciones"],["clientes","Ver y registrar clientes"],["pago_tec","Pago a técnicos"]];
 const DEF={vendedor:{ver_ven:1,crear_ven:1,ver_prod:1,recibos:1,cotizar:1},tecnico:{ver_rep:1,crear_rep:1,recibos:1,cotizar:1}};
 const MARCAS=["SAMSUNG","XIAOMI","TECNO","INFINIX","HUAWEI","APPLE","HONOR","ALCATEL","VIVO","REALME","ZTE"];
 const ROLES=[["vendedor","Vendedor"],["tecnico","Técnico"]];
@@ -286,7 +288,7 @@ let db=null,user=null,assets=null,UID=null,ADMIN=false,ROLE=null,cur="res",ME=""
 const can=k=>ADMIN||!!(OP&&OP.permisos&&OP.permisos[k]);
 /* Los usuarios creados antes de este permiso siguen pudiendo usar la caja */
 const puedeCaja=()=>!!OP&&(ADMIN||!OP.permisos||OP.permisos.caja!==0);
-const TABS=[["res","Resumen",()=>ADMIN],["caj","Cajas",()=>ADMIN],["rec","Recepción",()=>can("ver_rec")||can("crear_rec")],["rep","Cobros",()=>can("ver_rep")||can("crear_rep")],["ven","Ventas",()=>can("ver_ven")||can("crear_ven")],["prod","Productos",()=>can("ver_prod")||can("edit_prod")],["ent","Entregas",()=>can("entregas")],["pag","Pago técnicos",()=>ADMIN],["cli","Clientes",()=>can("clientes")],["rpt","Reportes",()=>ADMIN],["cot","Cotizar",()=>!!OP],["usr","Usuarios",()=>ADMIN]];
+const TABS=[["res","Resumen",()=>ADMIN],["caj","Cajas",()=>ADMIN],["cpe","Cobros pendientes",()=>puedeCaja()],["rec","Recepción",()=>can("ver_rec")||can("crear_rec")],["rep","Cobros",()=>can("ver_rep")||can("crear_rep")],["ven","Ventas",()=>can("ver_ven")||can("crear_ven")],["prod","Productos",()=>can("ver_prod")||can("edit_prod")],["ent","Entregas",()=>can("entregas")],["pag","Pago técnicos",()=>can("pago_tec")],["cli","Clientes",()=>can("clientes")],["rpt","Reportes",()=>ADMIN],["cot","Cotizar",()=>!!OP],["usr","Usuarios",()=>ADMIN]];
 const live=$("live"),setLive=t=>live.lastChild.textContent=t;
 function flash(t){const o=live.lastChild.textContent;setLive(t);setTimeout(()=>setLive(o),3500)}
 const tot=r=>r.total!=null?num(r.total):num(r.efectivo)+num(r.qr);
@@ -307,6 +309,8 @@ const newest=a=>[...a].sort((x,y)=>(y.fecha||"").localeCompare(x.fecha||""));
 function render(){
   lockUI();cajaUI();$("logout").classList.toggle("hide",!OP);$("logout").textContent=puedeCaja()?"Cerrar Caja / Salir":"Salir";
   const vis=TABS.filter(t=>t[2]());
+  if(puedeCaja())table($("t-cpe"),[{h:"Fecha",f:o=>o.fecha},{h:"Cliente",f:o=>o.cliente||"SIN NOMBRE"},{h:"Equipo",f:o=>[o.marca,o.modelo].filter(Boolean).join(" ")},{h:"Trabajo",f:o=>o.reparacion},{h:"Concepto",f:o=>o.pendienteEf.tipo},{h:"Monto",n:1,f:o=>o.pendienteEf.monto},{h:"Registró",f:o=>o.por||"—"}],newest(S.rec).filter(o=>!o.anulada&&(o.pendienteEf||{}).estado==="PENDIENTE"),o=>`<button class="btn cpe" data-id="${esc(o.id)}">Confirmar cobro en efectivo</button>`);
+  else $("t-cpe").innerHTML="";
   if(!vis.some(t=>t[0]===cur)&&vis.length)cur=vis[0][0];
   $("nav").innerHTML=vis.map(([k,l])=>`<button data-k="${k}" class="${k===cur?"a":""}">${l}</button>`).join("");
   TABS.forEach(([k])=>$("v-"+k).classList.toggle("hide",k!==cur||!vis.some(t=>t[0]===k)));
@@ -341,7 +345,7 @@ function render(){
   const rh=[...new Set([...TIPOS,...S.rep.map(r=>U(r.reparacion)).filter(t=>t&&!/^[\d\s.,]+$/.test(t))])].sort().map(t=>`<option value="${esc(t)}">`).join("");if($("reps").dataset.h!==rh){$("reps").innerHTML=rh;$("reps").dataset.h=rh}
   const wi=$("wa-in");if(S.wa&&!wi.value&&document.activeElement!==wi)wi.value=S.wa;
   const qp=$("qprev");if(qp.dataset.s!==String(S.qr)){qp.dataset.s=String(S.qr);if(S.qr){qp.src=ASSET(S.qr);qp.classList.remove("hide")}else qp.classList.add("hide")}
-  ["f-rep","f-ven","f-rec","f-dlv"].forEach(i=>qrSync($(i)));
+  ["f-rep","f-ven","f-dlv"].forEach(i=>qrSync($(i)));pagoUI();recTec();
   const bh=[...new Set([...MARCAS,...S.pan.map(p=>p.marca),...S.prod.map(p=>U(p.marca)).filter(Boolean)])].sort().map(t=>`<option value="${esc(t)}">`).join("");if($("brands").dataset.h!==bh){$("brands").innerHTML=bh;$("brands").dataset.h=bh}
   const ch2=[...new Set(S.prod.map(p=>U(p.categoria)).filter(Boolean))].sort().map(t=>`<option value="${esc(t)}">`).join("");if($("cats").dataset.h!==ch2){$("cats").innerHTML=ch2;$("cats").dataset.h=ch2}
   $("f-prod").costo.required=ADMIN;
@@ -355,7 +359,7 @@ function render(){
   const ch=S.cli.filter(c=>c.nombre).map(c=>`<option value="${esc(c.nombre)}" label="${esc(c.telefono||"")}">`).join("");if($("clis").dataset.h!==ch){$("clis").innerHTML=ch;$("clis").dataset.h=ch}
   if(can("clientes"))table($("t-cli"),[{h:"Cliente",f:c=>c.nombre||"SIN NOMBRE"},{h:"Teléfono",f:c=>c.telefono||""},{h:"CI",f:c=>c.ci||""},{h:"Visitas",n:1,f:c=>cliAct(c.id).filter(r=>r.tipo!=="ADELANTO").length},...(ADMIN?[{h:"Total gastado",n:1,f:c=>cliAct(c.id).reduce((s,r)=>s+tot(r),0)}]:[]),{h:"Desde",f:c=>c.creado||""}],[...S.cli].sort((a,b)=>(b.creado||"").localeCompare(a.creado||"")),c=>ADMIN?dl("clientes",c):"");
   renderRpt();
-  if(ADMIN){
+  if(can("pago_tec")){
     const rowsT=tecs.map(t=>{const base=tecBase(t).reduce((x,r)=>x+payAmt(r),0),pc=pctTec(t),paid=S.ptec.filter(p=>p.tec===t&&!p.anulada).reduce((x,p)=>x+num(p.monto),0);return{t,total:por[t],espera:por[t]-pp[t],base,pc,due:base*pc/100,paid}});
     table($("t-pag"),[{h:"Técnico",f:r=>r.t},{h:"%",n:1,f:r=>r.pc},{h:"Total cobrado",n:1,f:r=>r.total},{h:"En espera (sin entregar)",n:1,f:r=>r.espera},{h:"Base por pagar",n:1,f:r=>r.base},{h:"A pagar",n:1,f:r=>r.due},{h:"Ya pagado",n:1,f:r=>r.paid},{h:"Estado",r:1,f:r=>r.base>0?'<b style="color:#d97706">PENDIENTE</b>':r.paid>0?'<b style="color:var(--ok)">PAGADO</b>':"—"}],rowsT,r=>`<button class="btn tpay" data-t="${esc(r.t)}" style="padding:4px 8px;font-size:12px">Pagar / %</button>`);
     table($("t-pagh"),[{h:"Fecha",f:p=>p.fecha},{h:"Hora",f:p=>p.hora||""},{h:"Técnico",f:p=>p.tec},{h:"Base",n:1,f:p=>p.base},{h:"%",n:1,f:p=>p.pct},{h:"Descuento",n:1,f:p=>p.descuento},{h:"Pagado",n:1,f:p=>p.monto},{h:"Nota",f:p=>p.nota||""},{h:"Registró",f:p=>p.por||"—"}],newest(S.ptec).slice(0,60),p=>an("pagos_tec",p))}
@@ -375,7 +379,7 @@ function renderStaff(){
 const opPerms=$("op-p");opPerms.innerHTML=PERMS.map(([k,l])=>`<label style="display:flex;gap:6px;align-items:center;padding:3px 0"><input type="checkbox" data-k="${k}" style="width:auto"> ${l}</label>`).join("");
 function cargoDe(o){return !o?"ENCARGADO":o.admin?"ADMINISTRADOR":o.cargo||"ENCARGADO"}
 /* Permisos sugeridos según el cargo; se pueden cambiar antes de guardar */
-function presetCargo(){const c=$("op-c").value,tec=["ver_rec","crear_rec","recibos"];opPerms.querySelectorAll("input").forEach(i=>i.checked=c==="TECNICO"?tec.includes(i.dataset.k):true)}
+function presetCargo(){const c=$("op-c").value,tec=["ver_rec","crear_rec","recibos"];opPerms.querySelectorAll("input").forEach(i=>i.checked=c==="TECNICO"?tec.includes(i.dataset.k):i.dataset.k!=="pago_tec")}
 function openOp(op){EDOP=op||null;$("op-t").textContent=op?"Editar usuario":"Nuevo usuario";$("op-n").value=op?op.nombre:"";$("op-u").value=op?op.usuario:"";$("op-c").value=cargoDe(op);opPerms.querySelectorAll("input").forEach(c=>c.checked=!!(op&&op.permisos&&op.permisos[c.dataset.k]));opPerms.classList.toggle("hide",$("op-c").value==="ADMINISTRADOR");if(op&&(op.permisos||{}).caja===undefined)opPerms.querySelector('[data-k="caja"]').checked=true;if(!op)presetCargo();$("opmodal").classList.remove("hide")}
 $("op-c").onchange=()=>{opPerms.classList.toggle("hide",$("op-c").value==="ADMINISTRADOR");presetCargo()};
 $("op-new").onclick=()=>openOp(null);
@@ -416,8 +420,8 @@ async function qrCard(amount,concept){
   x.font="18px Arial";x.fillStyle="#555";x.fillText(concept.slice(0,60),W/2,pad+80+qh+90);
 }
 document.body.addEventListener("click",e=>{
-  const b=e.target.closest(".qrb");if(!b)return;const f=b.form,amt=num(f.qr.value);
-  const concept=f.id==="f-rec"?"Adelanto de reparación"+(f.cliente.value?" · "+f.cliente.value:""):f.id==="f-dlv"?"Entrega de equipo"+(DLV?" · "+(DLV.cliente||""):""):f.id==="f-rep"?"Reparación"+(f.cliente.value?" · "+f.cliente.value:""):"Venta"+(f.pid.value?" · "+((S.prod.find(x=>x.id===f.pid.value)||{}).nombre||""):"");
+  const b=e.target.closest(".qrb");if(!b)return;const f=b.form,amt=num((f.id==="f-rec"?f.pago:f.qr).value);
+  const concept=f.id==="f-rec"?(f.tipoPago.value==="COBRO"?"Cobro":"Adelanto")+" de reparación"+(f.cliente.value?" · "+f.cliente.value:""):f.id==="f-dlv"?"Entrega de equipo"+(DLV?" · "+(DLV.cliente||""):""):f.id==="f-rep"?"Reparación"+(f.cliente.value?" · "+f.cliente.value:""):"Venta"+(f.pid.value?" · "+((S.prod.find(x=>x.id===f.pid.value)||{}).nombre||""):"");
   qrCard(amt,concept).then(()=>$("qmodal").classList.remove("hide")).catch(()=>flash("No se pudo cargar el QR"))});
 $("qx").onclick=()=>$("qmodal").classList.add("hide");
 $("qdl").onclick=()=>$("qrc").toBlob(async b=>{try{const dw=await claude.use("downloads");if(!dw||!b)throw 0;await dw.save({filename:"cobro-qr.png",data:b})}catch(x){flash("No se pudo descargar; haz una captura de pantalla")}},"image/png");
@@ -483,7 +487,7 @@ function repText(R,V,A,rango,who){
   return L.join("\n")}
 function cierreText(){const f=today();return repText(S.rep.filter(r=>r.fecha===f&&!r.anulada),S.ven.filter(r=>r.fecha===f&&!r.anulada),[...S.rep,...S.ven].filter(r=>r.fecha===f&&r.anulada),"Cierre del "+f,ME||"Usuario")}
 const myCaja=()=>OP?S.cajas.find(c=>c.uid===OP.id&&c.estado==="abierta"):null;
-function cajaUI(){const need=puedeCaja()&&!ADMIN&&CJL&&!myCaja(),mode=CMODE==="cierre"?"cierre":need?"apertura":null;$("cmodal").classList.toggle("hide",!mode);if(!mode)return;
+function cajaUI(){const need=puedeCaja()&&!ADMIN&&!CERRADO&&CJL&&!myCaja(),mode=CMODE==="cierre"?"cierre":need?"apertura":null;$("cmodal").classList.toggle("hide",!mode);if(!mode)return;
   $("c-t").textContent=mode==="cierre"?"Cierre de caja":"Apertura de caja";$("c-d").textContent=mode==="cierre"?"Cuenta el efectivo que hay en caja y escribe el monto.":"Escribe con cuánto efectivo abres la caja.";$("c-cn").classList.toggle("hide",mode!=="cierre");$("c-ok").textContent=mode==="cierre"?"Cerrar caja":"Abrir caja"}
 function cajaText(c){const mine=[...S.rep,...S.ven].filter(r=>r.uid===c.uid&&r.ts&&r.ts>=c.apertura.ts&&(!c.cierre||r.ts<=c.cierre.ts));
   return["CIERRE DE CAJA - "+NEG,"Usuario: "+c.por,"Fecha: "+c.fecha,"Apertura: Bs "+m(c.apertura.monto)+" ("+c.apertura.hora+")","Cierre (contado): Bs "+m(c.cierre.monto)+" ("+c.cierre.hora+")","Movimientos registrados: "+mine.filter(r=>!r.anulada).length,"Anulados: "+mine.filter(r=>r.anulada).length].join("\n")}
@@ -492,6 +496,31 @@ $("c-ok").onclick=async()=>{const v=$("c-m").value;if(v===""||num(v)<0)return fl
   try{await db.collection("cajas").add({uid:OP.id,por:ME,fecha:today(),estado:"abierta",apertura:{monto,hora:w.hora,ts:w.ts},cierre:null});$("c-m").value=""}
   catch(e){flash("No se pudo guardar la caja")}finally{btn.disabled=false}};
 $("c-cn").onclick=()=>{CMODE=null;cajaUI()};
+/* ---------- Técnico en recepción (administrador o encargado) ---------- */
+function eligeTec(){return !!OP&&(ADMIN||cargoDe(OP)==="ENCARGADO")}
+function recTec(){const sel=$("f-rec").tecnico,v=sel.value,L=[...new Set(S.ops.filter(o=>o.activo!==false&&cargoDe(o)==="TECNICO").map(o=>o.nombre))].filter(n=>n!==ME).sort();
+  $("rec-tec-w").classList.toggle("hide",!eligeTec());
+  sel.innerHTML=[ME,...L].map(n=>`<option value="${esc(n)}">${esc(n)}${n===ME?" (yo)":""}</option>`).join("");
+  if(L.includes(v))sel.value=v}
+/* ---------- Cobro / adelanto en recepción ---------- */
+function pagoUI(){const f=$("f-rec"),t=f.tipoPago.value,q=f.metodo.value==="QR";f.metodo.disabled=f.pago.disabled=!t;if(!t)f.pago.value="";$("comp-w").classList.toggle("hide",!t||!q);f.querySelector(".qrb").classList.toggle("hide",!t||!q||!S.qr)}
+$("f-rec").addEventListener("change",e=>{const f=e.target.form;if(e.target.name==="tipoPago"&&f.tipoPago.value==="COBRO")f.pago.value=f.monto.value;if(/^(tipoPago|metodo)$/.test(e.target.name))pagoUI()});
+$("f-rec").addEventListener("reset",()=>setTimeout(pagoUI,0));
+let ENVIO=null;
+function pedirEnvio(o,tipo,pago,foto){const t=["COMPROBANTE DE "+tipo+" POR QR - "+NEG,"Fecha: "+o.fecha+" "+(o.hora||""),"Cliente: "+(o.cliente||"SIN NOMBRE"),"Teléfono: "+(o.telefono||"—"),"Equipo: "+[o.marca,o.modelo].filter(Boolean).join(" "),"Trabajo: "+o.reparacion,"Monto del trabajo: Bs "+m(o.monto),(tipo==="COBRO"?"Cobrado":"Adelanto")+": Bs "+m(pago),"Saldo: Bs "+m(o.monto-pago),"Registró: "+(o.por||ME)].join("\n");
+  ENVIO={t,file:new File([foto],"comprobante.jpg",{type:foto.type||"image/jpeg"})};$("w-txt").textContent=t;$("wmodal").classList.remove("hide")}
+$("w-cn").onclick=()=>$("wmodal").classList.add("hide");
+$("w-ok").onclick=async()=>{const d={files:[ENVIO.file],text:ENVIO.t};
+  try{if(navigator.canShare&&navigator.canShare(d)){await navigator.share(d);$("wmodal").classList.add("hide");return}}catch(e){if(e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(ENVIO.file);a.download=ENVIO.file.name;a.click();
+  const u=waUrl(ENVIO.t);if(u)window.open(u,"_blank");flash(u?"Adjunta en el chat la foto descargada":"Falta el número de WhatsApp del administrador")};
+/* ---------- Cobros pendientes en efectivo ---------- */
+document.addEventListener("click",async e=>{const b=e.target.closest(".cpe");if(!b||!puedeCaja())return;const o=S.rec.find(x=>x.id===b.dataset.id),p=o&&o.pendienteEf;if(!p||p.estado!=="PENDIENTE"||o.anulada)return;
+  if(!ADMIN&&!myCaja())return flash("Abre tu caja antes de confirmar");b.disabled=true;
+  try{const w=WHO(),n=num(p.monto),a=o.adelanto||{};
+    await db.doc("reparaciones/"+o.id+"-ef").set({...w,tipo:"ADELANTO",concepto:p.tipo,rid:o.id,fecha:today(),cid:o.cid||"",cliente:o.cliente||"",telefono:o.telefono||"",ci:o.ci||"",tecnico:o.tecnico,reparacion:o.reparacion,marca:o.marca,modelo:o.modelo,total:n,efectivo:n,qr:0});
+    await db.doc("recepciones/"+o.id).update({adelanto:{total:num(a.total)+n,efectivo:num(a.efectivo)+n,qr:num(a.qr)},pendienteEf:{...p,estado:"CONFIRMADO",por:ME,fecha:today()}});flash("Cobro confirmado")}
+  catch(x){b.disabled=false;flash("No se pudo confirmar el cobro")}});
 /* ---------- Cierre / arqueo de caja ---------- */
 const DENOMS=[["Billetes",[200,100,50,20,10]],["Monedas",[5,2,1,0.5]]];
 let AQID=null,AQBUSY=false,CERRADO=false;
@@ -567,6 +596,7 @@ function recText(o){
   L.push("Equipo: "+[o.marca,o.modelo].filter(Boolean).join(" "),"Trabajo: "+o.reparacion);
   if(o.obs)L.push("Estado al ingreso: "+o.obs);
   L.push("Técnico: "+(o.tecnico||"—"),"------------------------","Monto del trabajo: Bs "+m(num(o.monto)));
+  if((o.pendienteEf||{}).estado==="PENDIENTE")L.push("Efectivo pendiente de cobro: Bs "+m(num(o.pendienteEf.monto)));
   if(num(a.total)>0)L.push("Adelanto: Bs "+m(num(a.total))+" (Efectivo "+m(num(a.efectivo))+" / QR "+m(num(a.qr))+")");
   if(sd&&num(sd.total)>0)L.push("Pago al entregar: Bs "+m(num(sd.total))+" (Efectivo "+m(num(sd.efectivo))+" / QR "+m(num(sd.qr))+")");
   L.push("SALDO PENDIENTE: Bs "+m(pend),"ESTADO: "+(ent?"ENTREGADO":"PENDIENTE"));
@@ -576,7 +606,7 @@ function recText(o){
   return L}
 function showRec(o){const L=recText(o),t=NEG+"\n"+L.join("\n");$("rcb").innerHTML="<h2>"+esc(NEG)+"</h2>"+esc(L.join("\n"));$("rcb").dataset.t=t;clientWa(o,t);$("modal").classList.remove("hide");document.body.classList.add("rcp")}
 function dlvCalc(){const f=$("f-dlv"),adel=num((DLV.adelanto||{}).total),v=Math.max(0,Math.round((num(f.monto.value)-adel)*100)/100);f.total.value=v;onTotal(f)}
-function openDlv(o){DLV=o;const f=$("f-dlv");f.reset();f.monto.value=o.monto;$("dlv-i").textContent=(o.cliente||"SIN NOMBRE")+" · "+[o.marca,o.modelo].filter(Boolean).join(" ")+" · "+o.reparacion+" · adelanto Bs "+m(num((o.adelanto||{}).total));setTimeout(dlvCalc,0);$("emodal").classList.remove("hide")}
+function openDlv(o){if((o.pendienteEf||{}).estado==="PENDIENTE")return flash("Primero confirma el cobro en efectivo en Cobros pendientes");DLV=o;const f=$("f-dlv");f.reset();f.monto.value=o.monto;$("dlv-i").textContent=(o.cliente||"SIN NOMBRE")+" · "+[o.marca,o.modelo].filter(Boolean).join(" ")+" · "+o.reparacion+" · adelanto Bs "+m(num((o.adelanto||{}).total));setTimeout(dlvCalc,0);$("emodal").classList.remove("hide")}
 $("f-dlv").addEventListener("input",e=>{if(e.target.name==="monto"&&DLV)dlvCalc()});
 $("dlv-cn").onclick=()=>{$("emodal").classList.add("hide");DLV=null};
 $("rec-f").addEventListener("change",render);
@@ -762,19 +792,22 @@ function wire(){
       const k=marca+"|"+modelo;mp.set(k,{k,n:(mp.get(k)||{}).n,marca,modelo,minimo:costo+ganDe(k)});map[k]=costo;ok++}
     await saveCat([...mp.values()],map);flash(ok+" importados"+(bad?", "+bad+" omitidos":""));f.reset()});
   go("f-rec",async(f,d)=>{
-    d.tecnico=ME;
-    const monto=num(d.monto),adel=num(d.total);
+    d.tecnico=(eligeTec()&&d.tecnico)||ME;
+    const monto=num(d.monto),tipo=f.tipoPago.value,met=f.metodo.value,pago=tipo?num(f.pago.value):0,comp=tipo&&met==="QR"?f.comp.files[0]:null,adel=met==="QR"?pago:0;
     if((d.cliente||"").trim()&&!(d.ci||"").trim()&&!(d.telefono||"").trim())return flash("Escribe el carnet de identidad o el teléfono del cliente");
     if(/^[\d\s.,]+$/.test(d.reparacion.trim()))return flash("El trabajo no puede ser solo números");
     if(!(monto>0))return flash("Escribe el monto del trabajo");
-    if(adel>monto)return flash("El adelanto no puede ser mayor al monto");
-    if(adel>0&&!mixOk(d))return flash("Efectivo + QR debe ser igual al adelanto");
-    const cid=await resolveCli(d),ad={total:adel,efectivo:adel>0?num(d.efectivo):0,qr:adel>0?num(d.qr):0};
+    if(tipo&&!(pago>0))return flash("Escribe el monto a cobrar");
+    if(pago>monto)return flash("El cobro no puede ser mayor al monto del trabajo");
+    if(tipo&&met==="QR"&&!comp)return flash("Toma la foto del comprobante QR");
+    const cid=await resolveCli(d),ad={total:adel,efectivo:0,qr:adel};
     const o={...WHO(),fecha:today(),cid,cliente:U(d.cliente),telefono:d.telefono.trim(),ci:normCI(d.ci),tecnico:U(d.tecnico),reparacion:U(d.reparacion),marca:mk(d),modelo:U(d.modelo),obs:d.obs.trim(),monto,estado:"PENDIENTE",adelanto:ad};
     const file=f.foto.files[0];if(file&&assets)o.foto=(await assets.upload(await shrink(file))).id;
+    if(tipo&&met==="EFECTIVO")o.pendienteEf={monto:pago,tipo,estado:"PENDIENTE"};
+    let foto=null;if(comp){foto=await shrink(comp);if(assets)o.comprobante=(await assets.upload(foto)).id}
     const ref=await db.collection("recepciones").add(o);
-    if(adel>0)await db.collection("reparaciones").add({...WHO(),tipo:"ADELANTO",rid:ref.id,fecha:today(),cid,cliente:o.cliente,telefono:o.telefono,ci:o.ci||"",tecnico:o.tecnico,reparacion:o.reparacion,marca:o.marca,modelo:o.modelo,total:adel,efectivo:ad.efectivo,qr:ad.qr});
-    f.reset();showRec({id:ref.id,...o})});
+    if(adel>0)await db.collection("reparaciones").add({...WHO(),tipo:"ADELANTO",concepto:tipo,rid:ref.id,fecha:today(),cid,cliente:o.cliente,telefono:o.telefono,ci:o.ci||"",tecnico:o.tecnico,reparacion:o.reparacion,marca:o.marca,modelo:o.modelo,total:adel,efectivo:ad.efectivo,qr:ad.qr});
+    f.reset();showRec({id:ref.id,...o});if(comp)pedirEnvio(o,tipo,pago,foto)});
   go("f-dlv",async(f,d)=>{
     const o=DLV;if(!o||!can("crear_rep"))return;const monto=num(d.monto),adel=num((o.adelanto||{}).total),saldo=Math.max(0,Math.round((monto-adel)*100)/100);
     if(!(monto>0))return flash("Escribe el monto final");
