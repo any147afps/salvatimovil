@@ -66,7 +66,7 @@ input,select,textarea{font-size:16px;min-height:40px}input[type=checkbox]{min-he
 }
 #v-list{position:absolute;left:0;right:0;top:100%;z-index:30;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #v-list div{padding:10px;border-bottom:1px solid var(--bd);cursor:pointer}
-.cu-box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}.cu-box>input,.cu-box>select,#cu-qrbox input{width:100%;margin:4px 0}
+.cu-box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}.cu-box>input,.cu-box>select,#cu-qrbox input,#cu-mix input{width:100%;margin:4px 0}
 .cu-r{display:block;width:100%;text-align:left;padding:8px;margin:3px 0}.cu-s{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.cu-s>input,.cu-s>select{flex:1 1 90px;min-width:0}.cu-s>span{flex:1 1 160px}
 </style>
 </head>
@@ -77,7 +77,7 @@ input,select,textarea{font-size:16px;min-height:40px}input[type=checkbox]{min-he
 <p class="msg hide" id="noacc"></p>
 <section id="v-res" class="hide"></section>
 <section id="v-rec" class="hide">
-<form id="f-rec"><input name="fecha" type="text" readonly title="La fecha es automática" style="opacity:.8"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><input name="ci" placeholder="Carnet de identidad (CI)" autocomplete="off"><span class="mc hide" id="rec-tec-w"><small>Técnico asignado</small><select name="tecnico"></select></span><input name="reparacion" placeholder="Trabajo / falla (escribe para buscar)" required list="reps" autocomplete="off"><span class="mc"><select name="marca" required><option value="" disabled selected>Marca</option><option>SAMSUNG</option><option>XIAOMI</option><option>TECNO</option><option>INFINIX</option><option>HUAWEI</option><option>APPLE</option><option>HONOR</option><option>ALCATEL</option><option>VIVO</option><option>REALME</option><option>ZTE</option><option>OTRO</option></select><input name="marca_otro" class="hide" placeholder="Escribe la marca"></span><input name="modelo" placeholder="Modelo"><input name="obs" placeholder="Estado en que llega (golpes, rayones…)"><input name="foto" type="file" accept="image/*" capture="environment" title="Foto del teléfono al llegar"><input name="monto" type="number" min="0.01" step="any" placeholder="Monto del trabajo" required><select name="tipoPago"><option value="">Sin cobro por ahora</option><option value="ADELANTO">Adelanto</option><option value="COBRO">Cobro</option></select><select name="metodo" disabled><option value="QR">Por QR</option><option value="EFECTIVO">En efectivo (queda pendiente)</option></select><input name="pago" type="number" min="0.01" step="any" placeholder="Monto a cobrar (Bs)" disabled><span class="mc hide" id="comp-w"><small>Foto del comprobante QR</small><input name="comp" type="file" accept="image/*" capture="environment"></span><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><button class="btn">Recibir equipo</button></form>
+<form id="f-rec"><input name="fecha" type="text" readonly title="La fecha es automática" style="opacity:.8"><input name="cliente" placeholder="Cliente (vacío = sin nombre)" list="clis" autocomplete="off"><input name="telefono" placeholder="Teléfono cliente"><input name="ci" placeholder="Carnet de identidad (CI)" autocomplete="off"><span class="mc hide" id="rec-tec-w"><small>Técnico asignado</small><select name="tecnico"></select></span><input name="reparacion" placeholder="Trabajo / falla (escribe para buscar)" required list="reps" autocomplete="off"><span class="mc"><select name="marca" required><option value="" disabled selected>Marca</option><option>SAMSUNG</option><option>XIAOMI</option><option>TECNO</option><option>INFINIX</option><option>HUAWEI</option><option>APPLE</option><option>HONOR</option><option>ALCATEL</option><option>VIVO</option><option>REALME</option><option>ZTE</option><option>OTRO</option></select><input name="marca_otro" class="hide" placeholder="Escribe la marca"></span><input name="modelo" placeholder="Modelo"><input name="obs" placeholder="Estado en que llega (golpes, rayones…)"><input name="foto" type="file" accept="image/*" capture="environment" title="Foto del teléfono al llegar"><input name="monto" type="number" min="0.01" step="any" placeholder="Monto del trabajo" required><input name="rtec" type="number" min="0" step="any" placeholder="Inversión del técnico (Bs)"><input name="rtienda" type="number" min="0" step="any" placeholder="Inversión de tienda (Bs)"><select name="tipoPago"><option value="">Sin cobro por ahora</option><option value="ADELANTO">Adelanto</option><option value="COBRO">Cobro</option></select><select name="metodo" disabled><option value="QR">Por QR</option><option value="EFECTIVO">En efectivo (queda pendiente)</option><option value="MIXTO">Mixto (efectivo + QR)</option></select><input name="pago" type="number" min="0.01" step="any" placeholder="Monto a cobrar (Bs)" disabled><input name="pqr" class="hide" type="number" min="0.01" step="any" placeholder="De ese monto, ¿cuánto por QR?"><span class="mc hide" id="comp-w"><small>Foto del comprobante QR</small><input name="comp" type="file" accept="image/*" capture="environment"></span><button type="button" class="btn qrb hide" style="background:var(--ok)">Mostrar QR de pago</button><button class="btn">Recibir equipo</button></form>
 <div class="macts" style="justify-content:flex-start;margin:0 0 8px"><select id="rec-f" style="width:auto"><option value="pend">Pendientes</option><option value="entr">Entregados</option><option value="todos">Todos</option></select></div>
 <div class="wrap" id="t-rec"></div></section>
 <section id="v-rep" class="hide">
@@ -100,7 +100,7 @@ input,select,textarea{font-size:16px;min-height:40px}input[type=checkbox]{min-he
 <form id="f-cli"><input name="nombre" placeholder="Nombre (opcional)"><input name="telefono" placeholder="Teléfono"><input name="ci" placeholder="Carnet de identidad (CI)" autocomplete="off"><button class="btn">Registrar cliente</button></form>
 <p class="msg" style="padding-left:0">Puedes registrar un cliente sin nombre (solo teléfono). Los clientes también se guardan solos al cobrar una reparación o venta.</p>
 <div class="wrap" id="t-cli"></div></section>
-<section id="v-rpt" class="hide">
+<section id="v-rpt" class="hide"><div class="macts" style="margin-bottom:10px"><button type="button" class="btn" id="r-prod">Reporte de productos</button><button type="button" class="btn" id="r-pant">Reporte de lista de pantallas</button></div>
 <form id="f-rpt"><span class="mc"><small>Desde</small><input name="desde" type="date"></span><span class="mc"><small>Hasta</small><input name="hasta" type="date"></span><span class="mc"><small>Incluir</small><select name="tipo"><option value="todo">Reparaciones y ventas</option><option value="rep">Solo reparaciones</option><option value="ven">Solo ventas</option></select></span><span class="mc"><small>&nbsp;</small><button class="btn" type="button" id="rcsv">Descargar CSV</button></span><span class="mc"><small>&nbsp;</small><a class="btn" id="rwa" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Enviar por WhatsApp</a></span><span class="mc"><small>&nbsp;</small><button class="btn" type="button" id="rprt" style="background:var(--mu)">Imprimir</button></span></form>
 <div id="rpt-cards"></div>
 <h3>Por usuario que registró</h3><div class="wrap" id="rpt-usr"></div>
@@ -133,7 +133,7 @@ input,select,textarea{font-size:16px;min-height:40px}input[type=checkbox]{min-he
 <h3>WhatsApp del administrador</h3><div class="card"><input id="wa-in" placeholder="Número con código de país (ej. 59171234567)" inputmode="tel"><div class="macts"><button class="btn" id="wa-sv">Guardar número</button></div><p class="msg" style="padding:6px 0">Al cerrar sesión se abre WhatsApp con el reporte listo para enviar a este número.</p></div>
 <h3>QR de pago</h3><div class="card"><img id="qprev" class="hide" style="max-width:180px;display:block;margin-bottom:8px" alt="QR de pago"><input id="qfile" type="file" accept="image/*"><p class="msg" style="padding:6px 0">Sube la imagen del QR de cobro de la tienda. Se mostrará al cliente cuando pague por QR.</p></div>
 </section>
-<section id="v-cu" class="hide"><h3>Cobro unificado</h3><div class="cu-box"><input id="cu-qo" type="search" autocomplete="off" placeholder="Agregar reparación: cliente, CI, teléfono o N° de orden"><div id="cu-ro"></div><input id="cu-qp" type="search" autocomplete="off" placeholder="Agregar producto: nombre o código de barras"><div id="cu-rp"></div></div><div id="cu-cart"></div><div class="cu-box"><input id="cu-cli" placeholder="Cliente"><input id="cu-tel" inputmode="numeric" placeholder="Teléfono (WhatsApp)"><select id="cu-met"><option value="">Método de pago</option><option value="QR">QR</option><option value="EFECTIVO">Efectivo</option></select><div id="cu-qrbox" class="hide"><small>Foto del comprobante (obligatoria)</small><input id="cu-foto" type="file" accept="image/*" capture="environment"><input id="cu-nro" placeholder="N° de comprobante"></div><p id="cu-total" style="font-size:20px;font-weight:700"></p><button type="button" class="btn" id="cu-ok">Confirmar cobro</button></div></section>
+<section id="v-cu" class="hide"><h3>Cobro unificado</h3><div class="cu-box"><input id="cu-qo" type="search" autocomplete="off" placeholder="Agregar reparación: cliente, CI, teléfono o N° de orden"><div id="cu-ro"></div><input id="cu-qp" type="search" autocomplete="off" placeholder="Agregar producto: nombre o código de barras"><div id="cu-rp"></div></div><div id="cu-cart"></div><div class="cu-box"><input id="cu-cli" placeholder="Cliente"><input id="cu-tel" inputmode="numeric" placeholder="Teléfono (WhatsApp)"><select id="cu-met"><option value="">Método de pago</option><option value="QR">QR</option><option value="EFECTIVO">Efectivo</option><option value="MIXTO">Mixto (efectivo + QR)</option></select><div id="cu-mix" class="hide"><small>Parte en efectivo (Bs)</small><input id="cu-ef" type="number" min="0" step="any"><small>Parte por QR (Bs)</small><input id="cu-qr" type="number" min="0" step="any"></div><div id="cu-qrbox" class="hide"><small>Foto del comprobante (obligatoria)</small><input id="cu-foto" type="file" accept="image/*" capture="environment"></div><p id="cu-total" style="font-size:20px;font-weight:700"></p><button type="button" class="btn" id="cu-ok">Confirmar cobro</button></div></section>
 <section id="v-cpe" class="hide"><h3>Carritos por cobrar</h3><div style="overflow-x:auto"><table id="t-cup"></table></div><h3>Cobros pendientes en efectivo</h3><div style="overflow-x:auto"><table id="t-cpe"></table></div></section>
 </main>
 <div id="wmodal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:90"><div class="card" style="width:100%;max-width:340px"><b>Enviar comprobante</b><p class="msg" id="w-txt" style="white-space:pre-line;padding:8px 0"></p><div class="macts"><button class="btn" id="w-ok">Enviar por WhatsApp</button><button class="btn" id="w-cn" style="background:var(--mu)">Cerrar</button></div></div></div>
@@ -502,12 +502,13 @@ $("c-ok").onclick=async()=>{const v=$("c-m").value;if(v===""||num(v)<0)return fl
 $("c-cn").onclick=()=>{CMODE=null;cajaUI()};
 /* ---------- Técnico en recepción (administrador o encargado) ---------- */
 function eligeTec(){return !!OP&&(ADMIN||cargoDe(OP)==="ENCARGADO")}
-function recTec(){const sel=$("f-rec").tecnico,v=sel.value,L=[...new Set(S.ops.filter(o=>o.activo!==false&&cargoDe(o)==="TECNICO").map(o=>o.nombre))].filter(n=>n!==ME).sort();
-  $("rec-tec-w").classList.toggle("hide",!eligeTec());
-  sel.innerHTML=[ME,...L].map(n=>`<option value="${esc(n)}">${esc(n)}${n===ME?" (yo)":""}</option>`).join("");
+const tecnicosReg=()=>[...new Set(S.ops.filter(o=>o.activo!==false&&cargoDe(o)==="TECNICO").map(o=>o.nombre))].sort();
+function recTec(){const sel=$("f-rec").tecnico,v=sel.value,L=tecnicosReg();
+  $("rec-tec-w").classList.toggle("hide",!eligeTec());sel.required=eligeTec();
+  sel.innerHTML=`<option value="">${L.length?"Elige el técnico *":"Registra técnicos en Usuarios"}</option>`+L.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
   if(L.includes(v))sel.value=v}
 /* ---------- Cobro / adelanto en recepción ---------- */
-function pagoUI(){const f=$("f-rec"),t=f.tipoPago.value,q=f.metodo.value==="QR";f.metodo.disabled=f.pago.disabled=!t;if(!t)f.pago.value="";$("comp-w").classList.toggle("hide",!t||!q);f.querySelector(".qrb").classList.toggle("hide",!t||!q||!S.qr)}
+function pagoUI(){const f=$("f-rec"),t=f.tipoPago.value,q=f.metodo.value!=="EFECTIVO";f.pqr.classList.toggle("hide",!t||f.metodo.value!=="MIXTO");f.metodo.disabled=f.pago.disabled=!t;if(!t)f.pago.value="";$("comp-w").classList.toggle("hide",!t||!q);f.querySelector(".qrb").classList.toggle("hide",!t||!q||!S.qr)}
 $("f-rec").addEventListener("change",e=>{const f=e.target.form;if(e.target.name==="tipoPago"&&f.tipoPago.value==="COBRO")f.pago.value=f.monto.value;if(/^(tipoPago|metodo)$/.test(e.target.name))pagoUI()});
 $("f-rec").addEventListener("reset",()=>setTimeout(pagoUI,0));
 let ENVIO=null;
@@ -610,7 +611,7 @@ function recText(o){
   return L}
 function showRec(o){$("cu-send").classList.add("hide");const L=recText(o),t=NEG+"\n"+L.join("\n");$("rcb").innerHTML="<h2>"+esc(NEG)+"</h2>"+esc(L.join("\n"));$("rcb").dataset.t=t;clientWa(o,t);$("modal").classList.remove("hide");document.body.classList.add("rcp")}
 function dlvCalc(){const f=$("f-dlv"),adel=num((DLV.adelanto||{}).total),v=Math.max(0,Math.round((num(f.monto.value)-adel)*100)/100);f.total.value=v;onTotal(f)}
-function openDlv(o){if(o.pendientePago)return flash("Este equipo está en un cobro pendiente de caja");if((o.pendienteEf||{}).estado==="PENDIENTE")return flash("Primero confirma el cobro en efectivo en Cobros pendientes");DLV=o;const f=$("f-dlv");f.reset();f.monto.value=o.monto;$("dlv-i").textContent=(o.cliente||"SIN NOMBRE")+" · "+[o.marca,o.modelo].filter(Boolean).join(" ")+" · "+o.reparacion+" · adelanto Bs "+m(num((o.adelanto||{}).total));setTimeout(dlvCalc,0);$("emodal").classList.remove("hide")}
+function openDlv(o){if(o.pendientePago)return flash("Este equipo está en un cobro pendiente de caja");if((o.pendienteEf||{}).estado==="PENDIENTE")return flash("Primero confirma el cobro en efectivo en Cobros pendientes");DLV=o;const f=$("f-dlv");f.reset();f.monto.value=o.monto;f.rtienda.value=o.rtienda||"";f.rtec.value=o.rtec||"";$("dlv-i").textContent=(o.cliente||"SIN NOMBRE")+" · "+[o.marca,o.modelo].filter(Boolean).join(" ")+" · "+o.reparacion+" · adelanto Bs "+m(num((o.adelanto||{}).total));setTimeout(dlvCalc,0);$("emodal").classList.remove("hide")}
 $("f-dlv").addEventListener("input",e=>{if(e.target.name==="monto"&&DLV)dlvCalc()});
 $("dlv-cn").onclick=()=>{$("emodal").classList.add("hide");DLV=null};
 $("rec-f").addEventListener("change",render);
@@ -686,6 +687,15 @@ $("rcsv").onclick=async()=>{
   RPT.V.forEach(r=>rows.push(["Venta",r.fecha,r.hora||"",r.cliente||"SIN NOMBRE",(r.producto||"")+" x"+(r.cantidad||1),tot(r),num(r.efectivo),num(r.qr),...(ADMIN?[gVen(r)]:[]),"ACTIVO","",r.por||""]));
   RPT.A.forEach(r=>rows.push([r.producto?"Venta":"Reparación",r.fecha,r.hora||"",r.cliente||"SIN NOMBRE",(r.reparacion||r.producto||"")+" "+[r.marca,r.modelo].filter(Boolean).join(" "),tot(r),num(r.efectivo),num(r.qr),...(ADMIN?[0]:[]),"ANULADO",r.motivo||"",r.por||""]));
   try{await dw.save({filename:"reporte-"+today()+".csv",data:"\ufeff"+rows.map(x=>x.map(q).join(",")).join("\n")})}catch(e){flash("No se guardó el archivo")}};
+async function bajarCsv(nombre,rows){
+  const dw=await claude.use("downloads");if(!dw)return flash("La descarga no está disponible");
+  const q=v=>{let t=String(v??"");if(typeof v==="string"&&/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+  try{await dw.save({filename:nombre+"-"+today()+".csv",data:"\ufeff"+rows.map(x=>x.map(q).join(",")).join("\n")})}catch(e){flash("No se guardó el archivo")}}
+$("r-prod").onclick=()=>{if(!S.prod.length)return flash("No hay productos");
+  bajarCsv("productos",[["Categoría","Código","Código de barras","Marca","Precio","Costo","Stock actual","Stock mínimo","Valor del stock al costo","Registrado"],
+    ...[...S.prod].sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||"")).map(p=>{const c=(S.cos[p.id]||{}).costo,n=stock(p.id);return[p.categoria||p.nombre,p.codigo||"",p.barras||"",p.marca||"",num(p.precio),c??"",n,p.minimo??"",c==null?"":n*num(c),fechaHora(p)]})])};
+$("r-pant").onclick=()=>{if(!S.pan.length)return flash("La lista de pantallas está vacía");
+  bajarCsv("lista-pantallas",[["N°","Marca","Modelo","Costo técnico","Ganancia","Precio"],...numerar(S.pan).sort((a,b)=>a.n-b.n).map(x=>[x.n,x.marca,x.modelo,S.cosPan[x.k]??"",S.cosPan[x.k]==null?"":ganDe(x.k),num(x.minimo)])])};
 const normCI=v=>String(v||"").trim().toUpperCase().replace(/\s+/g,"");
 async function resolveCli(d){
   const n=U(d.cliente),t=(d.telefono||"").trim(),ci=normCI(d.ci);if(!n&&!t&&!ci)return"";
@@ -755,7 +765,7 @@ const c2=n=>Math.round(n*100)/100;
 let CART={ord:[],prod:[]},CUBUSY=false,CUFOTO=null;
 const saldoDe=o=>Math.max(0,c2(num(o.monto)-num((o.adelanto||{}).total)));
 const nroOrden=o=>"E-"+o.id.slice(0,6).toUpperCase();
-const tecnicos=()=>[...new Set([...S.ops.filter(o=>o.activo!==false).map(o=>U(o.nombre)),...S.rec.map(o=>U(o.tecnico))].filter(Boolean))].sort();
+const tecnicos=()=>tecnicosReg().map(U);
 const cobrable=o=>!o.anulada&&o.estado!=="ENTREGADO"&&saldoDe(o)>0&&(o.pendienteEf||{}).estado!=="PENDIENTE"&&!o.pendientePago;
 function cuBuscar(){
   const q=U($("cu-qo").value),p=U($("cu-qp").value);
@@ -769,17 +779,19 @@ function cuTotal(){let t=CART.prod.reduce((a,p)=>a+p.cant*p.precio,0);for(const 
 function cuPintar(){
   const jefe=eligeTec(),tl=tecnicos();
   $("cu-cart").innerHTML=CART.ord.map((c,i)=>{const o=S.rec.find(x=>x.id===c.id);if(!o)return"";return`<div class="cu-box"><b>${esc(nroOrden(o)+" · "+[o.marca,o.modelo].filter(Boolean).join(" "))}</b> <button type="button" data-qo="${i}">✕</button>`+
-    c.servicios.map((s,j)=>`<div class="cu-s"><input data-i="${i}" data-j="${j}" data-k="desc" value="${esc(s.desc)}" placeholder="Servicio" ${jefe?"":"readonly"}><select data-i="${i}" data-j="${j}" data-k="tecnico" ${jefe?"":"disabled"}>${[...new Set([s.tecnico,...tl])].map(t=>`<option ${t===s.tecnico?"selected":""}>${esc(t)}</option>`).join("")}</select><input data-i="${i}" data-j="${j}" data-k="monto" type="number" min="0" step="any" value="${s.monto}" ${jefe?"":"readonly"}>${jefe&&c.servicios.length>1?`<button type="button" data-qs="${i}:${j}">✕</button>`:""}</div>`).join("")+
+    c.servicios.map((s,j)=>`<div class="cu-s"><input data-i="${i}" data-j="${j}" data-k="desc" value="${esc(s.desc)}" placeholder="Servicio" ${jefe?"":"readonly"}><select data-i="${i}" data-j="${j}" data-k="tecnico" ${jefe?"":"disabled"}>${[...new Set([s.tecnico,...tl])].filter(Boolean).map(t=>`<option ${t===s.tecnico?"selected":""}>${esc(t)}</option>`).join("")}${s.tecnico?"":"<option value='' selected>Elige técnico</option>"}</select><input data-i="${i}" data-j="${j}" data-k="monto" type="number" min="0" step="any" value="${s.monto}" ${jefe?"":"readonly"}>${jefe&&c.servicios.length>1?`<button type="button" data-qs="${i}:${j}">✕</button>`:""}</div>`).join("")+
     (jefe?`<button type="button" data-as="${i}">+ servicio</button>`:"")+`<div>Adelanto descontado: Bs ${m(num((o.adelanto||{}).total))}</div><label style="display:flex;gap:6px"><input type="checkbox" data-en="${i}" style="width:auto" ${c.entregar?"checked":""} ${can("crear_rep")?"":"disabled"}> Entregar equipo ahora</label></div>`}).join("")+
   CART.prod.map((p,i)=>{const x=S.prod.find(y=>y.id===p.pid)||{};return`<div class="cu-box cu-s"><span>${esc(x.nombre||"")} · Bs ${m(p.precio)}</span><input data-cant="${i}" type="number" min="1" step="1" value="${p.cant}"><button type="button" data-qp="${i}">✕</button></div>`}).join("")||'<p class="msg">El carrito está vacío.</p>';
   cuPie()}
-function cuPie(){const qr=$("cu-met").value==="QR",ef=$("cu-met").value==="EFECTIVO";$("cu-total").textContent="Total a cobrar: Bs "+m(cuTotal());$("cu-qrbox").classList.toggle("hide",!qr);
+function cuPie(){const v=$("cu-met").value,mix=v==="MIXTO",qr=v==="QR"||mix,ef=v==="EFECTIVO"||mix;$("cu-mix").classList.toggle("hide",!mix);$("cu-total").textContent="Total a cobrar: Bs "+m(cuTotal());$("cu-qrbox").classList.toggle("hide",!qr);
   $("cu-ok").textContent=ef&&!puedeEfectivo()?"Guardar como pendiente de cobro en caja":"Confirmar cobro"}
-function cuLimpiar(){CART={ord:[],prod:[]};["cu-cli","cu-tel","cu-qo","cu-qp","cu-nro","cu-foto","cu-met"].forEach(i=>$(i).value="");cuBuscar();cuPintar()}
+function cuLimpiar(){CART={ord:[],prod:[]};["cu-cli","cu-tel","cu-qo","cu-qp","cu-ef","cu-qr","cu-foto","cu-met"].forEach(i=>$(i).value="");cuBuscar();cuPintar()}
 
 /* Registra el detalle y los movimientos de un cobro ya pagado. Los ids fijos evitan duplicar si se repite. */
 async function cuAplicar(pg,cart){
-  const w=WHO(),qr=pg.Metodo==="QR",id=pg.ID_Pago,pay=t=>({total:t,efectivo:qr?0:t,qr:qr?t:0});let n=0;
+  const w=WHO(),id=pg.ID_Pago;let n=0,restoQr=num(pg.Monto_QR??(pg.Metodo==="QR"?pg.Monto_Total:0));
+  /* la parte QR se reparte primero; el resto de cada trabajo o producto queda como efectivo */
+  const pay=t=>{const q=c2(Math.min(restoQr,t));restoQr=c2(restoQr-q);return{total:t,efectivo:c2(t-q),qr:q}};
   const det=(x)=>db.doc("detalle_cobro/"+id+"-"+(++n)).set({ID_Pago:id,Fecha:today(),...x});
   for(let i=0;i<cart.ord.length;i++){
     const c=cart.ord[i],o=S.rec.find(x=>x.id===c.id),adel=num((o.adelanto||{}).total),tipo=c.entregar?"SALDO":"ADELANTO",monto=c2(c.servicios.reduce((a,s)=>a+s.monto,0));
@@ -791,10 +803,12 @@ async function cuAplicar(pg,cart){
     for(let j=0;j<partes.length;j++){const s=partes[j];if(s.desc_ad>0&&s.tecnico!==U(o.tecnico))for(const [k,t,v] of [["a",U(o.tecnico),-s.desc_ad],["b",s.tecnico,s.desc_ad]])
       await db.doc("reparaciones/"+id+"-aj"+i+"-"+j+k).set({...w,...base,tipo:"AJUSTE",tecnico:t,reparacion:s.desc,total:v,efectivo:0,qr:0})}
     for(let j=0;j<partes.length;j++){const s=partes[j];
-      if(s.neto>0)await db.doc("reparaciones/"+id+"-s"+i+"-"+j).set({...w,...base,tipo,tecnico:s.tecnico,reparacion:s.desc,...pay(s.neto)});
+      if(s.neto>0){const rid=id+"-s"+i+"-"+j,pp=pay(s.neto);s.pp=pp;await db.doc("reparaciones/"+rid).set({...w,...base,tipo,tecnico:s.tecnico,reparacion:s.desc,...pp});
+        if(c.entregar&&!c.costo&&(num(o.rtienda)||num(o.rtec))){c.costo=1;await db.doc("costos_rep/"+rid).set({rtienda:num(o.rtienda),rtec:num(o.rtec)})}}
       await det({Tipo:"Servicio",Descripcion:s.desc+" ("+[o.marca,o.modelo].filter(Boolean).join(" ")+")",Tecnico:s.tecnico,Cantidad:1,Precio_Servicio:s.monto,Adelanto_Descontado:s.desc_ad,Monto:s.neto,Orden:nroOrden(o)})}
-    const saldo=c2(monto-adel),a=o.adelanto||{},upd={monto,servicios:c.servicios,reparacion:c.servicios.map(s=>s.desc).join(" + "),pendientePago:null};
-    Object.assign(upd,c.entregar?{estado:"ENTREGADO",entregaFecha:today(),entregaHora:w.hora,entregadoPor:ME,saldo:pay(saldo)}:{adelanto:{total:c2(adel+saldo),efectivo:c2(num(a.efectivo)+(qr?0:saldo)),qr:c2(num(a.qr)+(qr?saldo:0))}});
+    const saldo=c2(monto-adel),a=o.adelanto||{},parte={total:saldo,efectivo:0,qr:0},upd={monto,servicios:c.servicios,reparacion:c.servicios.map(s=>s.desc).join(" + "),pendientePago:null};
+    for(const s of partes)if(s.pp){parte.efectivo=c2(parte.efectivo+s.pp.efectivo);parte.qr=c2(parte.qr+s.pp.qr)}
+    Object.assign(upd,c.entregar?{estado:"ENTREGADO",entregaFecha:today(),entregaHora:w.hora,entregadoPor:ME,saldo:parte}:{adelanto:{total:c2(adel+saldo),efectivo:c2(num(a.efectivo)+parte.efectivo),qr:c2(num(a.qr)+parte.qr)}});
     await db.doc("recepciones/"+o.id).update(upd)}
   for(let i=0;i<cart.prod.length;i++){const p=cart.prod[i],x=S.prod.find(y=>y.id===p.pid),t=c2(p.cant*p.precio);
     await db.doc("ventas/"+id+"-p"+i).set({...w,pagoId:id,fecha:today(),vendedor:U(ME),cid:pg.cid||"",cliente:pg.Cliente,telefono:pg.Telefono,pid:p.pid,producto:x.nombre,cantidad:p.cant,precio:p.precio,descuento:0,...pay(t)});
@@ -812,17 +826,20 @@ function cuRecibo(pg,cart,foto){
   const L=[pg.Estado==="PENDIENTE"?"COBRO PENDIENTE EN CAJA":"RECIBO DE PAGO","N° "+pg.ID_Pago,"Fecha: "+pg.Fecha+" "+pg.Hora,"Cliente: "+(pg.Cliente||"SIN NOMBRE"),"------------------------"];
   for(const c of cart.ord){const o=S.rec.find(x=>x.id===c.id),ad=c.adel;L.push("Orden "+nroOrden(o)+" · "+[o.marca,o.modelo].filter(Boolean).join(" "));c.servicios.forEach(s=>L.push("• "+s.desc+" (Téc. "+s.tecnico+"): Bs "+m(s.monto)));if(ad>0)L.push("  Adelanto descontado: - Bs "+m(ad))}
   if(cart.prod.length){L.push("Productos:");cart.prod.forEach(p=>L.push("• "+p.cant+" x "+(S.prod.find(x=>x.id===p.pid)||{}).nombre+": Bs "+m(p.cant*p.precio)))}
-  L.push("------------------------",(pg.Estado==="PENDIENTE"?"TOTAL A PAGAR: Bs ":"TOTAL PAGADO: Bs ")+m(pg.Monto_Total),"Método: "+(pg.Metodo==="QR"?"QR":"Efectivo"));
-  if(pg.Nro_Comprobante_QR)L.push("Comprobante QR N° "+pg.Nro_Comprobante_QR);L.push("Cobrado por: "+pg.Usuario);
+  L.push("------------------------",(pg.Estado==="PENDIENTE"?"TOTAL A PAGAR: Bs ":"TOTAL PAGADO: Bs ")+m(pg.Monto_Total),"Método: "+(pg.Metodo==="Mixto"?"Mixto (efectivo Bs "+m(pg.Monto_Efectivo)+" + QR Bs "+m(pg.Monto_QR)+")":pg.Metodo));
+  L.push("Cobrado por: "+pg.Usuario);
   const t=NEG+"\n"+L.join("\n");$("rcb").innerHTML="<h2>"+esc(NEG)+"</h2>"+esc(L.join("\n"));$("rcb").dataset.t=t;clientWa({telefono:pg.Telefono,cid:pg.cid},t);
   CUFOTO=foto?{file:new File([foto],"comprobante-"+pg.ID_Pago+".jpg",{type:"image/jpeg"}),t}:null;$("cu-send").classList.toggle("hide",!foto);$("modal").classList.remove("hide");document.body.classList.add("rcp")}
 async function cuCobrar(){
   if(CUBUSY||!OP)return;const met=$("cu-met").value,file=$("cu-foto").files[0];
   if(!CART.ord.length&&!CART.prod.length)return flash("Agrega algo al carrito");
   if(!met)return flash("Elige el método de pago");
-  if(met==="QR"&&!file)return flash("Toma la foto del comprobante QR");
-  if(met==="QR"&&!assets)return flash("No se puede guardar la foto en este equipo");
-  const pend=met==="EFECTIVO"&&!puedeEfectivo();
+  const conQr=met==="QR"||met==="MIXTO";
+  if(conQr&&!file)return flash("Toma la foto del comprobante QR");
+  if(conQr&&!assets)return flash("No se puede guardar la foto en este equipo");
+  const tot0=cuTotal(),efe=met==="EFECTIVO"?tot0:met==="MIXTO"?c2(num($("cu-ef").value)):0,qrm=c2(tot0-efe);
+  if(met==="MIXTO"&&(!(efe>0)||!(qrm>0)||c2(efe+num($("cu-qr").value))!==tot0))return flash("Efectivo + QR debe ser igual al total");
+  const pend=efe>0&&!puedeEfectivo();
   if(!pend&&puedeCaja()&&!ADMIN&&!myCaja())return flash("Abre tu caja antes de cobrar");
   const err=cuRevisar(CART);if(err)return flash(err);const total=cuTotal();if(!(total>0))return flash("El total debe ser mayor a cero");
   CUBUSY=true;$("cu-ok").disabled=true;
@@ -830,8 +847,8 @@ async function cuCobrar(){
     const w=WHO(),id="P-"+today().replace(/-/g,"").slice(2)+"-"+Date.now().toString(36).slice(-5).toUpperCase(),cart=JSON.parse(JSON.stringify(CART));
     cart.ord.forEach(c=>c.adel=num((S.rec.find(x=>x.id===c.id).adelanto||{}).total));
     const d={cliente:$("cu-cli").value,telefono:$("cu-tel").value,ci:""},cid=await resolveCli(d);
-    let foto=null,fid="";if(met==="QR"){foto=await shrink(file);fid=(await assets.upload(foto)).id}
-    const pg={ID_Pago:id,Fecha:today(),Hora:w.hora,ts:w.ts,uid:w.uid,cid,Cliente:U(d.cliente),Telefono:d.telefono.trim(),Monto_Total:total,Metodo:met==="QR"?"QR":"Efectivo",Estado:pend?"PENDIENTE":"PAGADO",Nro_Comprobante_QR:met==="QR"?$("cu-nro").value.trim():"",Foto_Comprobante:fid,Usuario:ME||"Usuario",carrito:JSON.stringify(cart)};
+    let foto=null,fid="";if(conQr){foto=await shrink(file);fid=(await assets.upload(foto)).id}
+    const pg={ID_Pago:id,Fecha:today(),Hora:w.hora,ts:w.ts,uid:w.uid,cid,Cliente:U(d.cliente),Telefono:d.telefono.trim(),Monto_Total:total,Metodo:met==="QR"?"QR":met==="MIXTO"?"Mixto":"Efectivo",Monto_Efectivo:efe,Monto_QR:qrm,Estado:pend?"PENDIENTE":"PAGADO",Foto_Comprobante:fid,Usuario:ME||"Usuario",carrito:JSON.stringify(cart)};
     cuRecibo(pg,cart,foto);
     if(pend){await db.doc("pagos/"+id).set(pg);for(const c of cart.ord)await db.doc("recepciones/"+c.id).update({pendientePago:id})}
     else{await cuAplicar(pg,cart);await db.doc("pagos/"+id).set(pg)}
@@ -840,14 +857,14 @@ async function cuCobrar(){
   finally{CUBUSY=false;$("cu-ok").disabled=false}}
 function cuPendientes(){
   if(!puedeEfectivo()){$("t-cup").innerHTML="";return}
-  table($("t-cup"),[{h:"ID",f:p=>p.ID_Pago},{h:"Fecha",f:p=>p.Fecha+" "+p.Hora},{h:"Cliente",f:p=>p.Cliente||"SIN NOMBRE"},{h:"Total",n:1,f:p=>p.Monto_Total},{h:"Registró",f:p=>p.Usuario}],S.pagos.filter(p=>p.Estado==="PENDIENTE"),p=>`<button class="btn" data-cuok="${esc(p.id)}">Cobrar en efectivo</button> <button type="button" data-cuno="${esc(p.id)}">Cancelar</button>`)}
+  table($("t-cup"),[{h:"ID",f:p=>p.ID_Pago},{h:"Fecha",f:p=>p.Fecha+" "+p.Hora},{h:"Cliente",f:p=>p.Cliente||"SIN NOMBRE"},{h:"Total",n:1,f:p=>p.Monto_Total},{h:"Efectivo a cobrar",n:1,f:p=>p.Monto_Efectivo??p.Monto_Total},{h:"Registró",f:p=>p.Usuario}],S.pagos.filter(p=>p.Estado==="PENDIENTE"),p=>`<button class="btn" data-cuok="${esc(p.id)}">Cobrar en efectivo</button> <button type="button" data-cuno="${esc(p.id)}">Cancelar</button>`)}
 document.body.addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.o){cuAddOrden(d.o);$("cu-qo").value="";cuBuscar();return cuPintar()}
   if(d.p){cuAddProd(d.p);$("cu-qp").value="";cuBuscar();return cuPintar()}
   if(d.qo){CART.ord.splice(+d.qo,1);return cuPintar()}
   if(d.qp){CART.prod.splice(+d.qp,1);return cuPintar()}
-  if(d.as){CART.ord[+d.as].servicios.push({desc:"",tecnico:tecnicos()[0]||U(ME),monto:0});return cuPintar()}
+  if(d.as){CART.ord[+d.as].servicios.push({desc:"",tecnico:"",monto:0});return cuPintar()}
   if(d.qs){const[i,j]=d.qs.split(":");CART.ord[+i].servicios.splice(+j,1);return cuPintar()}
   const pid=d.cuok||d.cuno;if(!pid||!puedeEfectivo()||CUBUSY)return;
   const pg=S.pagos.find(p=>p.id===pid);if(!pg||pg.Estado!=="PENDIENTE")return;const cart=JSON.parse(pg.carrito);
@@ -859,7 +876,8 @@ document.body.addEventListener("click",async e=>{
     else{await db.doc("pagos/"+pid).set({...x,Estado:"ANULADO",Anulado_Por:ME});for(const c of cart.ord)await db.doc("recepciones/"+c.id).update({pendientePago:null})}}
   catch(x){t.disabled=false;flash("No se pudo completar")}finally{CUBUSY=false}});
 $("cu-qo").addEventListener("input",cuBuscar);$("cu-qp").addEventListener("input",cuBuscar);
-$("cu-met").addEventListener("change",cuPie);$("cu-ok").onclick=cuCobrar;
+$("cu-met").addEventListener("change",()=>{$("cu-ef").value=$("cu-qr").value="";cuPie()});
+for(const[a,b]of[["cu-ef","cu-qr"],["cu-qr","cu-ef"]])$(a).addEventListener("input",()=>{const v=$(a).value;$(b).value=v===""?"":Math.max(0,c2(cuTotal()-num(v)))});$("cu-ok").onclick=cuCobrar;
 $("cu-cart").addEventListener("change",e=>{const d=e.target.dataset,v=e.target.value;
   if(d.k){const s=CART.ord[+d.i].servicios[+d.j];s[d.k]=d.k==="monto"?num(v):d.k==="desc"?U(v):v}
   else if(d.en!==undefined)CART.ord[+d.en].entregar=e.target.checked;
@@ -917,22 +935,24 @@ function wire(){
       const k=marca+"|"+modelo;mp.set(k,{k,n:(mp.get(k)||{}).n,marca,modelo,minimo:costo+ganDe(k)});map[k]=costo;ok++}
     await saveCat([...mp.values()],map);flash(ok+" importados"+(bad?", "+bad+" omitidos":""));f.reset()});
   go("f-rec",async(f,d)=>{
-    d.tecnico=(eligeTec()&&d.tecnico)||ME;
-    const monto=num(d.monto),tipo=f.tipoPago.value,met=f.metodo.value,pago=tipo?num(f.pago.value):0,comp=tipo&&met==="QR"?f.comp.files[0]:null,adel=met==="QR"?pago:0;
+    if(eligeTec()&&!tecnicosReg().includes(d.tecnico))return flash("Elige el técnico asignado");
+    d.tecnico=eligeTec()?d.tecnico:ME;
+    const monto=num(d.monto),tipo=f.tipoPago.value,met=f.metodo.value,pago=tipo?num(f.pago.value):0,conQr=!!tipo&&met!=="EFECTIVO",comp=conQr?f.comp.files[0]:null,adel=!tipo?0:met==="QR"?pago:met==="MIXTO"?num(f.pqr.value):0;
     if((d.cliente||"").trim()&&!(d.ci||"").trim()&&!(d.telefono||"").trim())return flash("Escribe el carnet de identidad o el teléfono del cliente");
     if(/^[\d\s.,]+$/.test(d.reparacion.trim()))return flash("El trabajo no puede ser solo números");
     if(!(monto>0))return flash("Escribe el monto del trabajo");
     if(tipo&&!(pago>0))return flash("Escribe el monto a cobrar");
     if(pago>monto)return flash("El cobro no puede ser mayor al monto del trabajo");
-    if(tipo&&met==="QR"&&!comp)return flash("Toma la foto del comprobante QR");
+    if(tipo&&met==="MIXTO"&&(!(adel>0)||!(adel<pago)))return flash("La parte QR debe ser mayor a 0 y menor al monto a cobrar");
+    if(conQr&&!comp)return flash("Toma la foto del comprobante QR");
     const cid=await resolveCli(d),ad={total:adel,efectivo:0,qr:adel};
-    const o={...WHO(),fecha:today(),cid,cliente:U(d.cliente),telefono:d.telefono.trim(),ci:normCI(d.ci),tecnico:U(d.tecnico),reparacion:U(d.reparacion),marca:mk(d),modelo:U(d.modelo),obs:d.obs.trim(),monto,estado:"PENDIENTE",adelanto:ad};
+    const o={...WHO(),fecha:today(),cid,cliente:U(d.cliente),telefono:d.telefono.trim(),ci:normCI(d.ci),tecnico:U(d.tecnico),reparacion:U(d.reparacion),marca:mk(d),modelo:U(d.modelo),obs:d.obs.trim(),monto,estado:"PENDIENTE",adelanto:ad,rtec:num(d.rtec),rtienda:num(d.rtienda)};
     const file=f.foto.files[0];if(file&&assets)o.foto=(await assets.upload(await shrink(file))).id;
-    if(tipo&&met==="EFECTIVO")o.pendienteEf={monto:pago,tipo,estado:"PENDIENTE"};
+    if(tipo&&pago>adel)o.pendienteEf={monto:Math.round((pago-adel)*100)/100,tipo,estado:"PENDIENTE"};
     let foto=null;if(comp){foto=await shrink(comp);if(assets)o.comprobante=(await assets.upload(foto)).id}
     const ref=await db.collection("recepciones").add(o);
     if(adel>0)await db.collection("reparaciones").add({...WHO(),tipo:"ADELANTO",concepto:tipo,rid:ref.id,fecha:today(),cid,cliente:o.cliente,telefono:o.telefono,ci:o.ci||"",tecnico:o.tecnico,reparacion:o.reparacion,marca:o.marca,modelo:o.modelo,total:adel,efectivo:ad.efectivo,qr:ad.qr});
-    f.reset();showRec({id:ref.id,...o});if(comp)pedirEnvio(o,tipo,pago,foto)});
+    f.reset();showRec({id:ref.id,...o});if(comp)pedirEnvio(o,tipo,adel,foto)});
   go("f-dlv",async(f,d)=>{
     const o=DLV;if(!o||!can("crear_rep"))return;const monto=num(d.monto),adel=num((o.adelanto||{}).total),saldo=Math.max(0,Math.round((monto-adel)*100)/100);
     if(!(monto>0))return flash("Escribe el monto final");
@@ -940,7 +960,7 @@ function wire(){
     if(saldo>0&&!mixOk({total:saldo,efectivo:d.efectivo,qr:d.qr}))return flash("Efectivo + QR debe ser igual al saldo");
     const w=WHO(),sd={total:saldo,efectivo:saldo>0?num(d.efectivo):0,qr:saldo>0?num(d.qr):0};
     const ref=await db.collection("reparaciones").add({...w,tipo:"SALDO",rid:o.id,fecha:today(),cid:o.cid||"",cliente:o.cliente||"",telefono:o.telefono||"",ci:o.ci||"",tecnico:o.tecnico,reparacion:o.reparacion,marca:o.marca,modelo:o.modelo,total:saldo,efectivo:sd.efectivo,qr:sd.qr});
-    if(ADMIN&&(d.rtienda||d.rtec))await db.doc("costos_rep/"+ref.id).set({rtienda:num(d.rtienda),rtec:num(d.rtec)});
+    if(num(d.rtienda)||num(d.rtec))await db.doc("costos_rep/"+ref.id).set({rtienda:num(d.rtienda),rtec:num(d.rtec)});
     const upd={estado:"ENTREGADO",monto,entregaFecha:today(),entregaHora:w.hora,entregadoPor:ME,saldo:sd};
     await db.doc("recepciones/"+o.id).update(upd);
     $("emodal").classList.add("hide");DLV=null;showRec({...o,...upd})});
